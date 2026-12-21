@@ -197,6 +197,83 @@ input,.search{background:white;padding:12px;border:1px solid #cfc8c6;border-radi
 
 .hint{font-size:13px;color:var(--dim);margin:8px 0 14px}.session strong{font-size:clamp(12px,3.6vw,16px)}.home .sync:not(.warn){margin-bottom:12px}.home .sync.ok:empty{display:none}.chips{scrollbar-width:thin}html{scroll-padding-block:72px 90px}.person{scroll-margin-block:10px}.meta .person{text-decoration:underline}.person{position:relative}.sync.warn{color:#802214}.statsLink{margin-top:12px}
 
+
+/* Profile match explorer */
+.chart{margin-top:24px}
+.switch,.steps{display:flex;gap:4px}
+.switch{background:#eeeae9;padding:4px;border-radius:10px}
+.switch button{font-size:14px;padding:8px 15px;border-radius:7px;color:var(--dim)}
+.switch [aria-pressed=true]{background:white;color:var(--red)}
+.plotbox{background:white;border:1px solid var(--line);border-radius:14px;padding:18px}
+.key{display:flex;gap:20px;font-size:13px;font-weight:700}
+.key span:before{content:"";display:inline-block;background:var(--red);width:10px;height:10px;border-radius:2px;margin-right:7px}
+.key span+span:before{background:var(--hot)}
+.chartArea{display:flex;gap:10px;margin-top:20px}
+.pan{overflow-x:auto;flex:1;scrollbar-width:thin}
+.axis{height:178px;font-size:12px;color:var(--dim);display:flex;flex-direction:column;justify-content:space-between;margin-top:-9px;text-align:right}
+.bars{display:flex;position:relative;min-width:100%;width:max-content;height:160px;margin-bottom:34px;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 33.333%;border-bottom:1px solid var(--line)}
+.bars.margin{background-size:100% 50%}
+.plot{flex:1;min-width:42px;position:relative;display:flex;align-items:end;justify-content:center;gap:3px}
+.plot[aria-pressed=true]{background:#ed481110;color:var(--red)}
+.plot:focus-visible{outline-offset:-2px}
+.plot span{position:absolute;top:100%;margin-top:4px;font-size:12px}
+.plot i{width:min(28%,21px);background:var(--red);border-radius:4px 4px 0 0;transform-origin:bottom}
+.plot .against,.plot .negative{background:var(--hot)}
+.margin i{position:absolute;bottom:50%;width:min(55%,40px)}
+.margin .negative{top:50%;bottom:auto;transform-origin:top;border-radius:0 0 4px 4px}
+@media(prefers-reduced-motion:no-preference){.plot i{animation:rise .55s cubic-bezier(.18,.8,.28,1)}@keyframes rise{from{transform:scaleY(.02)}}}
+.readout{border-top:1px solid var(--line);padding-top:12px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;font-size:14px}
+.readout>button{height:44px;color:var(--red)}
+.readout strong{display:block;font-size:18px}
+.readout .person{min-height:26px}
+fieldset{border:none;margin:0;padding:0;min-width:0}
+.steps{margin:22px 0;gap:12px}
+.steps span{flex:1;border-bottom:3px solid var(--line);color:var(--dim);font-size:14px;font-weight:800;padding-bottom:8px}
+.steps .here{border-color:var(--red);color:var(--red)}
+.setupFields,.duo,.loadList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.setupFields{grid-template-columns:2fr 1fr 1fr}
+.create label,.editCourt{font-weight:750;font-size:14px}
+.create input,.create select{min-width:0;max-width:100%;font-size:16px;font-weight:600}
+.setupFields input{margin-top:6px;min-height:50px;appearance:none}
+.roster,.nameField,.use,.editCourt label{display:flex;align-items:center;gap:8px}
+.roster{flex-wrap:wrap;margin:0 0 22px}
+.roster button{font-size:14px;min-height:44px;padding:0 12px;border:1px solid #dcd6d5;background:white;border-radius:9px}
+.roster button[aria-pressed=true]{color:#a01222;background:#fff1eb;border-color:#ce5c59}
+.roster [aria-pressed=true]:before{content:"";display:inline-block;width:9px;height:5px;transform:translateY(-3px) rotate(-45deg);border:solid currentColor;border-width:0 0 2px 2px;margin-right:7px}
+.nameField{margin:6px 0 16px}
+.nameField input{flex:1}
+.create .card{margin-bottom:16px}
+.use input{width:20px;height:20px;accent-color:var(--red)}
+.editCourt{padding:16px}
+.editCourt label{justify-content:space-between}
+.duo{margin:6px 0 14px}
+.duo:last-child{margin-bottom:0}
+.loadList{gap:6px 28px}
+.create .panel p{font-size:14px}
+.session{flex-wrap:wrap}
+.session .new{margin-left:auto}
+@media(max-width:540px){
+ .setupFields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .setupFields label:first-child{grid-column:1/-1}
+ .plotbox{padding:12px}.readout{grid-template-columns:32px 1fr 32px;font-size:13px}
+ .plot{min-width:38px}.chart .tools{margin-top:12px}
+ .session .new{order:3;width:100%;margin:0}
+ .create .nav2{flex-wrap:wrap}.create .nav2 button{padding:0 8px;font-size:13px}
+ .duo{gap:6px}.duo select{padding:0 4px;font-size:14px;width:100%}
+ .create .card{margin-bottom:10px}.editCourt{padding:12px}
+ .steps span{font-size:12px}
+}
+
+
+.plotHint{color:var(--dim);text-align:center;font-size:12px;margin:5px 0 10px}
+.readout .person{padding:0 3px}
+.person,.directory b,.split button,.split b,.loadList div,.review p,.create p,.create button,.profile h2,.profile h3,.pts td,.warn,.pteam{overflow-wrap:anywhere;max-width:100%}
+.pts .person{text-align:left}
+.directory b{min-width:0}
+.setupFields input[type=date]{width:100%}
+.chartArea .plot{min-width:44px}
+.create .nav2 button{min-width:75px}
+@media(max-width:540px){.profile h2{font-size:28px}.editCourt select{max-width:100%}.setupFields label{min-width:0}}
 </style>
 </head>
 <body>
@@ -20861,6 +20938,7 @@ var S = {scores:{}, ts:{}, pending:[], round:null};       /* the current (live) 
 var HIST = {};                                            /* id -> {scores, ready, loading, error} */
 var sb = null, channel = null, isAdmin = false, adminEmail = "";
 var view = "home", histId = null, histTab = "table", picker = null, userNav = false, loginMsg = "", loginEmail = "";
+var pollTimer;
 var conn = {live:false, error:"", last:null};
 var toastTimer = null, retryT = null, flushing = false, rafId = 0;
 
@@ -20911,7 +20989,7 @@ function compFor(missing){
 /* Every player earns, in each match, the points their own team scored. Totals add up.
    Compensation (only when the session is final): +COMP_POINTS for each match fewer than the player with the most matches. */
 function computeStats(sess,scores,final){
-  var st={};
+  var st=Object.create(null);
   sess.roster.forEach(function(p){ st[p]={name:p,mp:0,w:0,l:0,pf:0,pa:0,comp:0}; });
   sess.rounds.forEach(function(r){ r.matches.forEach(function(m){
     var s=scAt(scores,r.n,m.court); if(status(s[0],s[1])!=="valid") return;
@@ -20969,7 +21047,7 @@ function storedAuthUser(){
 }
 
 /* ================= Views ================= */
-function scheduleRender(){ if(rafId) return; rafId=requestAnimationFrame(function(){ rafId=0; if(!picker && !(view==="admin"&&!isAdmin)) render(); else updateStatus(); }); }
+function scheduleRender(){ if(rafId) return; rafId=requestAnimationFrame(function(){ rafId=0; if(!picker && view!=="create" && !(view==="admin"&&!isAdmin)) render(); else updateStatus(); }); }
 var selected="", player="", dateFilter="", outcome="", query="", lastScreen="", dialogTrigger="";
 const paths={
  home:"M3 10 12 3l9 7v11h-6v-7H9v7H3Z",
@@ -20983,7 +21061,7 @@ const paths={
 };
 function icon(id){return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[id]}"/></svg>`}
 function nav(){
- const current=({rounds:"play",hist:"history",results:"table",profile:"players"})[view]||view;
+ const current=({create:"play",rounds:"play",hist:"history",results:"table",profile:"players"})[view]||view;
  const tab=(key,label)=>`<button data-act="tab" data-v="${key}" ${current===key?'aria-current="page"':""}>${icon(key)}${label}</button>`;
  return `<header><div class="wrap"><button class="brand" data-act="tab" data-v="home"><svg width="39" height="40" viewBox="0 0 42 42" aria-hidden="true"><g transform="rotate(40 21 21)" fill="#ce1825"><path d="M3 6 12 2l4 23h-3zM14 2h14l-4 23h-6zM30 2l9 4-10 19h-3zM13 28h16v3a8 8 0 0 1-16 0z"/><path fill="#ff7a21" d="M7 14h28l-2 4H9z"/></g></svg><span>UNIJI <b>Badminton</b></span></button>
  <nav aria-label="Main">${tab("home","Home")}${tab("play",isClosed(S.scores)?"Session":"Live")}${tab("table","Points")}${tab("players","Players")}${tab("history","History")}</nav>
@@ -21089,6 +21167,357 @@ function breakdown(list,key,label){
  return `<div class="row split"><button data-act="profile" data-name="${n}">${n}</button><span>${t.w}W · ${t.l}L</span><b>${t.pf}–${t.pa} pts</b></div>`
  }).join("")}</details>`
 }
+/* Player charts. The selected player's team is always first. */
+let chartMode="scores", chartGame="", chartData=[];
+function chartLabel(g){
+ return g.s.short+" · Round "+g.r.n+" · Court "+g.m.court
+}
+function charts(rec){
+ if(!rec.length)return "";
+ chartData=rec.slice().reverse();
+ const mode=chartMode==="scores", key=g=>g.s.id+"/"+g.r.n+"/"+g.m.court;
+ let index=chartData.findIndex(g=>key(g)===chartGame);
+ if(index<0)index=chartData.length-1;
+ const graph=chartData.map((g,i)=>{
+ const bar=(value,color)=>`<i class="${color}" style="height:${Math.abs(value)*100/TARGET/(mode?1:2)}%"></i>`;
+ const diff=g.pf-g.pa;
+ return `<button class="plot" data-chart-index="${i}" aria-pressed="${index===i}" aria-label="${chartLabel(g)}, ${g.pf} to ${g.pa}, margin ${signed(diff)}">
+ ${mode?bar(g.pf,"for")+bar(g.pa,"against"):bar(diff,g.win?"positive":"negative")}
+ <span>${i+1}</span></button>`
+ }).join("");
+ return `<section class="chart" aria-label="Match performance"><div class="row tools"><h3>Match performance</h3>
+ <div class="switch">${["scores","margin"].map(m=>`<button data-mode="${m}" aria-pressed="${m===chartMode}">${m==="scores"?"Scores":"Margin"}</button>`).join("")}</div></div>
+ <div class="plotbox"><div class="key"><span>${mode?"Points for":"Won by"}</span><span>${mode?"Against":"Lost by"}</span></div>
+ <div class="chartArea"><div class="axis"><span>${mode?TARGET:"+"+TARGET}</span><span>${mode?10:0}</span>${mode?"<span>5</span>":""}<span>${mode?0:"−"+TARGET}</span></div>
+ <div class="pan"><div class="bars ${mode?"":"margin"}">${graph}</div></div></div>
+ <div class="plotHint">Match number · Select a bar for details</div><div class="readout"><button aria-label="Previous match" data-delta="-1">${icon("back")}</button><div id="matchDetail" aria-live="polite"></div><button aria-label="Next match" data-delta="1">${icon("next")}</button></div></div></section>`
+}
+function inspectBar(i,scroll=true){
+ const g=chartData[i]; if(!g)return;
+ chartGame=g.s.id+"/"+g.r.n+"/"+g.m.court;
+ const bars=document.querySelectorAll(".plot"),bar=bars[i];
+ bars.forEach((b,j)=>b.setAttribute("aria-pressed",i===j));
+ document.querySelector('[data-delta="-1"]').disabled=i===0;
+ document.querySelector('[data-delta="1"]').disabled=i===bars.length-1;
+ document.getElementById("matchDetail").innerHTML=`<small>${chartLabel(g)}</small><strong>${g.win?"Win":"Loss"} · ${g.pf}–${g.pa} (${signed(g.pf-g.pa)})</strong><div>With ${person(g.partner,g.s.id)} vs ${pair(g.against,g.s.id)}</div>`;
+ const pan=bar.closest(".pan");
+ if(scroll)pan.scrollLeft=bar.offsetLeft-(pan.clientWidth-bar.clientWidth)/2
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest(".chart button");if(!b)return;
+ if(b.dataset.mode){chartMode=b.dataset.mode;render();document.querySelector('[data-mode="'+chartMode+'"]').focus({preventScroll:true})}
+ if(b.dataset.delta)inspectBar(Number(document.querySelector('.plot[aria-pressed=true]').dataset.chartIndex)+Number(b.dataset.delta));
+ if(b.matches(".plot"))inspectBar(+b.dataset.chartIndex,false)
+});
+for(const event of ["pointerover","focusin"])document.addEventListener(event,e=>{
+ const b=e.target.closest(".plot");
+ if(b&&(event==="focusin"||e.pointerType==="mouse"))inspectBar(+b.dataset.chartIndex,false)
+});
+
+/* Published schedules use their own namespace in the existing admin-protected
+   scores table. Insert the unique date marker and bounded parts atomically.
+   Score operations still address the exact date, never a schedule row. */
+const PREFIX="schedule-v1/", DRAFT="uniji-draft-v1", CATALOG="uniji-schedules-v1";
+let draft, stepName="setup", roundIndex=0, publishing=false, checking=false, catalog=[];
+const validName=n=>typeof n==="string" && /^[\p{L}][\p{L}\p{M} .'’-]{0,19}$/u.test(n)&&n===n.trim()&&!(n in Object.prototype);
+const whole=(v,max)=>Number.isInteger(v)&&v>=1&&v<=max;
+function dateOK(id){
+ return typeof id==="string"&&/^20\d\d-\d\d-\d\d$/.test(id)&&isFinite(Date.parse(id))&&new Date(id).toISOString().slice(0,10)===id
+}
+function validateSchedule(d){
+ if(!dateOK(d.id))throw Error("Choose a valid session date.");
+ if(!whole(d.courts,20)||!whole(d.count,99))throw Error("Use 1–99 rounds and 1–20 courts.");
+ if(!Array.isArray(d.names)||!d.names.every(validName)||d.names.length<4||d.names.length>80)throw Error("Enter 4–80 player names, up to 20 characters each.");
+ if(new Set(d.names.map(n=>n.toLowerCase())).size!==d.names.length)throw Error("Each player needs a unique name.");
+ if(d.courts*4>d.names.length)throw Error("Each court needs four different players. Add players or reduce courts.");
+ if(!Array.isArray(d.rounds)||d.rounds.length!==d.count)throw Error("Complete the schedule first.");
+ const played=new Set();
+ d.rounds.forEach((round,i)=>{
+ const used=new Set();
+ if(!Array.isArray(round)||round.length!==d.courts||!round.some(Boolean))throw Error("Enable a court in round "+(i+1)+".");
+ round.forEach((m,j)=>{
+ if(m===null)return;
+ if(!Array.isArray(m)||m.length!==5||!["M","W","X","S","O"].includes(m[0]))throw Error("Choose a match type.");
+ for(const n of m.slice(1)){
+ if(!d.names.includes(n))throw Error("Complete round "+(i+1)+", court "+(j+1)+".");
+ if(used.has(n))throw Error(n+" plays twice in round "+(i+1)+".");
+ used.add(n);played.add(n)
+ }
+ })
+ });
+ const unused=d.names.filter(n=>!played.has(n));
+ if(unused.length)throw Error("No matches assigned to "+unused.join(", ")+". Adjust the schedule or roster.")
+}
+function makeSession(d){
+ validateSchedule(d);
+ const date=new Date(d.id+"T12:00:00");
+ const rounds=d.rounds.map((round,i)=>{
+ const matches=round.flatMap((m,j)=>m?[{court:j+1,type:m[0],a:m.slice(1,3),b:m.slice(3)}]:[]);
+ const playing=matches.flatMap(m=>m.a.concat(m.b));
+ return {n:i+1,matches,playing,rest:d.names.filter(n=>!playing.includes(n))}
+ });
+ return {id:d.id,brand:"SESSION",title:"Badminton",source:"db",dateLong:date.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),short:date.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),rounds,total:rounds.reduce((sum,r)=>sum+r.matches.length,0),roster:d.names.slice().sort()}
+}
+function packSchedule(d){
+ validateSchedule(d);
+ const compact=[d.names,d.rounds.map(r=>r.map(m=>m&&[m[0],...m.slice(1).map(n=>d.names.indexOf(n))]))];
+ const bytes=new TextEncoder().encode(JSON.stringify(compact));
+ const parts=btoa(Array.from(bytes,x=>String.fromCharCode(x)).join("")).match(/.{1,1400}/g);
+ const row=(suffix,n)=>({session_id:PREFIX+d.id+suffix,round:100,court:20,score_a:n,score_b:null});
+ return [row("",parts.length),...parts.map((p,i)=>row("/"+String(i).padStart(3,"0")+"/"+p,i))]
+}
+function unpackSchedules(rows){
+ const groups=new Map();
+ for(const row of rows){
+ const id=row.session_id.slice(PREFIX.length, PREFIX.length+10);
+ if(!dateOK(id))throw Error("Invalid session date.");
+ if(!groups.has(id))groups.set(id,{parts:[]});
+ const g=groups.get(id);
+ if(row.session_id===PREFIX+id)g.size=row.score_a;
+ else g.parts[row.score_a]=row.session_id.slice(PREFIX.length+15)
+ }
+ return [...groups].map(([id,g])=>{
+ if(!g.size||g.parts.filter(Boolean).length!==g.size)throw Error("Incomplete schedule for "+id);
+ const [names,raw]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(g.parts.join("")),c=>c.charCodeAt(0))));
+ const rounds=raw.map(r=>r.map(m=>m&&[m[0],...m.slice(1).map(i=>names[i])]));
+ const d={names,id,rounds,count:rounds.length,courts:rounds[0].length};
+ validateSchedule(d);return d
+ }).sort((a,b)=>b.id.localeCompare(a.id))
+}
+async function fetchSchedules(){
+ let rows=[];
+ for(;;){
+ const {data,error}=await sb.from("scores").select("session_id,score_a").like("session_id",PREFIX+"%").order("session_id").range(rows.length,rows.length+499);
+ if(error)throw error;
+ rows.push(...data);
+ if(data.length<500)return unpackSchedules(rows)
+ }
+}
+function installSchedules(defs,boot=false){
+ if(!defs.length||defs[0].id<=CUR.id)return;
+ const additions=defs.filter(d=>!SESS[d.id]).map(makeSession);
+ if(!additions.length)return;
+ const old=CUR;
+ old.current=false;
+ SESSIONS.unshift(...additions);
+ additions.forEach(s=>SESS[s.id]=s);
+ CUR=SESSIONS[0];CUR.current=true;
+ catalog=defs;
+ STORE_KEY="bn-store-"+CUR.id; CACHE_KEY="bn-cache-"+CUR.id;
+ roster.splice(0,roster.length,...[...new Set(SESSIONS.flatMap(s=>s.roster))].sort());
+ try{localStorage.setItem(CATALOG,JSON.stringify(defs))}catch{}
+ if(boot)return;
+ HIST[old.id]={scores:S.scores,ready:true};
+ if(channel){sb.removeChannel(channel);channel=null}
+ conn={live:false,error:"",last:null};userNav=false;selected="";picker=null;
+ loadState();S.round=S.round||firstOpenRound();
+ if(["play","rounds","table","results","create"].includes(view))view="play";
+ ensureAllHist();render();startLive();
+ if(isAdmin)reconcileAdmin();else poll();
+ toast("New session · "+CUR.short)
+}
+async function discover(){
+ if(!sb||checking||publishing||S.pending.length||flushing||picker||view==="create")return;
+ checking=true;
+ try{
+ // Check just the newest date before pulling the full schedule list.
+ const latest=await sb.from("scores").select("session_id").like("session_id",PREFIX+"%").order("session_id",{ascending:false}).range(0,0);
+ if(latest.error)throw latest.error;
+ if(!latest.data.length||latest.data[0].session_id.slice(PREFIX.length,PREFIX.length+10)<=CUR.id)return;
+ const defs=await fetchSchedules();
+ if(!publishing&&!S.pending.length&&!flushing&&!picker&&view!=="create")installSchedules(defs)
+ }catch(e){console.warn("Session refresh failed",errMsg(e))}
+ finally{checking=false}
+}
+
+/* Admin draft. Names are stored separately from match slots so an edit
+   never silently moves a player to a different assignment. */
+function today(){
+ const d=new Date();
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")
+}
+function newDraft(){
+ return {id:today(),courts:2,count:Math.ceil(CUR.total/2),names:CUR.roster.slice(),rounds:[],input:""}
+}
+function saveDraft(){
+ try{localStorage.setItem(DRAFT,JSON.stringify(draft))}
+ catch{toast("Draft only in memory. Keep this page open.")}
+}
+function startDraft(){
+ if(!isAdmin)return;
+ if(!draft)try{draft=JSON.parse(localStorage.getItem(DRAFT))}catch{}
+ if(!draft||!Array.isArray(draft.names)||!draft.names.every(validName))draft=newDraft();
+ view="create";stepName="setup";roundIndex=0;render();window.scrollTo(0,0)
+}
+function draftButton(action,label,style="btn"){
+ return `<button class="${style}" data-build="${action}">${label}</button>`
+}
+function setupHTML(){
+ const has=n=>draft.names.includes(n);
+ return `<div class="setupFields"><label>Date<input type="date" id="sessionDate" min="${CUR.id}" value="${esc(draft.id)}"></label>
+ <label>Rounds<input id="roundCount" type="number" min="1" max="99" inputmode="numeric" value="${Number(draft.count)||""}"></label>
+ <label>Courts<input id="courtCount" type="number" min="1" max="20" inputmode="numeric" value="${Number(draft.courts)||""}"></label></div>
+ <p class="note">Doubles · First to ${TARGET} · Four players per court</p>
+ <div class="row tools"><h3>Players (${draft.names.length})</h3>${draftButton("all",draft.names.length?"Clear selection":"Select all","link")}</div>
+ <div class="roster">${[...new Set(roster.concat(draft.names))].sort().map(n=>`<button data-build="toggle" data-name="${esc(n)}" aria-pressed="${has(n)}">${esc(n)}</button>`).join("")}</div>
+ <label for="newNames">Add players</label><div class="nameField"><input id="newNames" value="${esc(draft.input||"")}" placeholder="Names separated by commas" maxlength="1600">${draftButton("add","Add")}</div>
+ <p class="note">Start with a rotation or choose all four players for each match. You can change any pairing before publishing.</p>
+ <div class="btns">${draft.rounds.length?draftButton("resume","Continue editing","btn pri"):""}${draftButton("generate","Generate rotation",draft.rounds.length?"btn":"btn pri")}${draftButton("blank","Start blank")}</div>`
+}
+function rotate(d,blank){
+ const played=new Map(d.names.map(n=>[n,0])),pairs=new Map(),last=new Map();
+ const pairId=(a,b)=>[a,b].sort().join("|");
+ return Array.from({length:d.count},(_,i)=>{
+ const order=d.names.map(n=>({n,tie:Math.random()})).sort((a,b)=>played.get(a.n)-played.get(b.n)||(last.get(a.n)??-1)-(last.get(b.n)??-1)||a.tie-b.tie);
+ const pool=order.slice(0,4*d.courts).map(x=>x.n);
+ pool.forEach(n=>{played.set(n,played.get(n)+1);last.set(n,i)});
+ function teamPair(){
+ const a=pool.shift();
+ const cost=b=>pairs.get(pairId(a,b))||0;
+ const b=pool.reduce((best,x)=>cost(x)<cost(best)?x:best);
+ pool.splice(pool.indexOf(b),1); pairs.set(pairId(a,b),cost(b)+1);return [a,b]
+ }
+ return Array.from({length:d.courts},()=>{
+ if(blank)return ["O","","","",""];
+ const a=teamPair(),b=teamPair();
+ return [guessType(a,b),...a,...b]
+ })
+ })
+}
+function draftMatch(m,j){
+ const optionsFor=(side,k)=>`<select aria-label="Court ${j+1}, team ${side}, player ${k%2?1:2}" data-court="${j}" data-slot="${k}"><option value="">Choose player</option>${options(draft.names,m[k])}</select>`;
+ return `<section class="card"><div class="ch">Court ${j+1}<label class="use"><input type="checkbox" data-use="${j}" ${m?"checked":""}> In use</label></div>
+ ${m?`<div class="editCourt"><label>Match type <select data-court="${j}" data-slot="0">${["O","M","W","X","S"].map(k=>`<option value="${k}" ${m[0]===k?"selected":""}>${TYPE_NAME[k]}</option>`).join("")}</select></label>
+ <div>Team A</div><div class="duo">${optionsFor("A",1)}${optionsFor("A",2)}</div>
+ <div>Team B</div><div class="duo">${optionsFor("B",3)}${optionsFor("B",4)}</div></div>`:""}</section>`
+}
+function editHTML(){
+ const r=draft.rounds[roundIndex],used=r.flatMap(m=>m?m.slice(1).filter(Boolean):[]);
+ const dupe=used.find((n,i)=>used.indexOf(n)!==i);
+ const issues=dupe?dupe+" plays twice. Change one slot.":!r.some(Boolean)?"Enable at least one court.":r.some(m=>m&&m.includes(""))?"Fill all four player slots on each active court.":"";
+ return `<div class="row tools">${draftButton("setup","Edit setup","link")}<select aria-label="Jump to round" id="draftRound">${draft.rounds.map((_,i)=>`<option value="${i}" ${i===roundIndex?"selected":""}>Round ${i+1} of ${draft.count}</option>`).join("")}</select></div>
+ ${r.map(draftMatch).join("")}
+ ${issues?`<div class="warn" role="status">${esc(issues)}</div>`:""}
+ <p class="note">Resting · ${draft.names.filter(n=>!used.includes(n)).map(esc).join(", ")||"No one"}</p>
+ <div class="nav2">${roundIndex?draftButton("prev","Previous"):""}${roundIndex<draft.count-1?draftButton("next","Next round","btn pri"):""}${draftButton("review","Review",roundIndex===draft.count-1?"btn pri":"btn")}</div>`
+}
+function reviewHTML(){
+ const s=makeSession(draft);
+ return `<div class="row tools"><h3>${s.short} · ${s.total} matches</h3>${draftButton("edit","Edit rounds","link")}</div>
+ <details><summary>Matches per player</summary><div class="loadList">${s.roster.map(n=>`<div class="row">${esc(n)}<b>${s.rounds.filter(r=>r.playing.includes(n)).length}</b></div>`).join("")}</div></details>
+ <p class="note">Publishing starts this session for everyone and moves ${CUR.short} to history. Check the schedule first. Published pairings are fixed.</p>
+ ${!isClosed(S.scores)?'<p class="warn">End the current session before publishing. Your draft is saved on this device.</p>':""}
+ <div class="btns">${draftButton("publish",publishing?"Publishing…":"Publish and start","btn pri")}</div>
+ <div class="panel">${s.rounds.map((r,i)=>`<div><div class="row"><b>Round ${r.n}</b><button class="link" data-build="edit" data-index="${i}">Edit</button></div>
+ ${r.matches.map(m=>`<p>${m.court} · ${TYPE_NAME[m.type]} · ${esc(team(m.a))} vs ${esc(team(m.b))}</p>`).join("")}</div>`).join("")}</div>`
+}
+function createHTML(){
+ if(!isAdmin)return adminHTML();
+ return `<fieldset ${publishing?"disabled":""}><div class="row"><h2>New session</h2>${draftButton("save","Save & exit","link")}</div>
+ <div class="steps">${["Setup","Rounds","Review"].map((label,i)=>`<span class="${stepName===["setup","edit","review"][i]?"here":""}">${i+1}. ${label}</span>`).join("")}</div>
+ <div id="draftError" role="alert"></div>
+ ${stepName==="setup"?setupHTML():stepName==="edit"?editHTML():reviewHTML()}</fieldset>`
+}
+function addNames(){
+ const names=draft.input.split(",").map(s=>s.trim().replace(/\s+/g," ")).filter(Boolean);
+ if(names.some(n=>!validName(n)))throw Error("Use names of up to 20 letters, spaces, periods, apostrophes or hyphens.");
+ for(let n of names){
+ if(/^zayan$/i.test(n))n="Zayyan";
+ const known=roster.find(x=>x.toLowerCase()===n.toLowerCase());
+ if(!draft.names.some(x=>x.toLowerCase()===n.toLowerCase()))draft.names.push(known||n)
+ }
+ draft.input=""
+}
+function showDraftError(err){
+ const el=document.getElementById("draftError");
+ if(!el){toast(errMsg(err));return}
+ el.className="warn";el.textContent=errMsg(err);el.scrollIntoView({block:"nearest"})
+}
+function prepare(action){
+ addNames();
+ const {count,courts,names}=draft;
+ if(!dateOK(draft.id)||draft.id<=CUR.id)throw Error("Choose a date after "+CUR.short+".");
+ if(!whole(count,99)||!whole(courts,20))throw Error("Enter 1–99 rounds and 1–20 courts.");
+ if(names.length<4*courts||names.length>80)throw Error("Select "+4*courts+"–80 players for "+courts+" courts.");
+ if(names.length>count*courts*4)throw Error("Add more rounds so everyone can play at least once.");
+ if(action==="resume"){
+ const prev=draft.rounds;
+ if((prev.length>count||prev[0].length>courts)&&!confirm("Remove assignments outside the new round and court limits?"))return;
+ draft.rounds=Array.from({length:count},(_,i)=>Array.from({length:courts},(_,j)=>{
+ const m=prev[i]?.[j];if(m===null)return null;
+ return m?m.map((n,k)=>!k||names.includes(n)?n:""):["O","","","",""]
+ }))
+ }else{
+ if(draft.rounds.length&&!confirm("Replace all draft pairings?"))return;
+ draft.manual={};draft.rounds=rotate(draft,action==="blank")
+ }
+ stepName="edit";roundIndex=0
+}
+async function publishDraft(){
+ validateSchedule(draft);
+ if(!isAdmin||!sb||S.pending.length||flushing||!isClosed(S.scores))throw Error("End the current session and finish uploading scores first.");
+ if(!confirm("Start "+draft.id+" for all viewers? Pairings cannot be changed after publication."))return;
+ publishing=true;render();
+ try{
+ const defs=await fetchSchedules();
+ if(defs.length&&defs[0].id!==CUR.id)throw Error("Another session was published. Save and exit, then refresh.");
+ const old=await pullRemote(CUR.id);
+ if(!isAdmin||!isClosed(old.m)||canon(old.m)!==canon(S.scores))throw Error("The previous results are not in sync. Refresh and check them first.");
+ if(Object.keys((await pullRemote(draft.id)).t).length)throw Error("Scores already exist for this date.");
+ if(!isAdmin||S.pending.length||!isClosed(S.scores))throw Error("Session changed. Review before publishing.");
+ const {error}=await sb.from("scores").insert(packSchedule(draft));
+ if(error)throw error;
+ const saved=draft;draft=null;
+ try{localStorage.removeItem(DRAFT)}catch{}
+ view="play";installSchedules([saved,...defs]);window.scrollTo(0,0)
+ }finally{publishing=false;if(view==="create")render()}
+}
+document.addEventListener("input",e=>{
+ if(view!=="create"||!isAdmin||publishing)return;
+ const {id,value}=e.target;
+ if(id==="sessionDate")draft.id=value;
+ if(id==="newNames")draft.input=value;
+ if(id==="courtCount")draft.courts=Number(value);
+ if(id==="roundCount")draft.count=Number(value);
+ saveDraft()
+});
+document.addEventListener("change",e=>{
+ if(view!=="create"||!isAdmin||publishing)return;
+ const {id,value,checked,dataset:{court,slot,use}}=e.target;
+ const r=draft.rounds[roundIndex];
+ if(id==="draftRound")roundIndex=+value;
+ else if(use!==undefined)r[use]=checked?["O","","","",""]:null;
+ else if(court!==undefined){
+ r[court][slot]=value;
+ if(+slot&&r[court][0]!=="S"&&!r[court].includes("")&&!draft.manual?.[roundIndex+"-"+court])r[court][0]=guessType(r[court].slice(1,3),r[court].slice(3));
+ if(+slot===0){draft.manual??={};draft.manual[roundIndex+"-"+court]=true}
+ }else return;
+ saveDraft();render();
+ if(court!==undefined)document.querySelector(`[data-court="${court}"][data-slot="${slot}"]`)?.focus({preventScroll:true})
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="newNames"){e.preventDefault();document.querySelector('[data-build="add"]').click()}});
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-build]");if(!b||!isAdmin||publishing)return;
+ const {build:a,name,index}=b.dataset;
+ if(a==="start"){startDraft();return}
+ if(view!=="create")return;
+ try{
+ if(a==="save"){saveDraft();view="play"}
+ if(a==="toggle")draft.names=draft.names.includes(name)?draft.names.filter(n=>n!==name):draft.names.concat(name);
+ if(a==="all")draft.names=draft.names.length?[]:roster.slice();
+ if(a==="add")addNames();
+ if(["generate","blank","resume"].includes(a))prepare(a);
+ if(a==="setup")stepName="setup";
+ if(a==="next")roundIndex++;
+ if(a==="prev")roundIndex--;
+ if(a==="review"){validateSchedule(draft);stepName="review"}
+ if(a==="edit"){stepName="edit";roundIndex=Number(index||0)}
+ if(a==="publish"){await publishDraft();return}
+ saveDraft();render();
+ if(!["toggle","all","add"].includes(a))window.scrollTo(0,0)
+ }catch(err){showDraftError(err)}
+});
+
 function profileHTML(){
  const dates=SESSIONS.filter(s=>s.roster.includes(player)),list=dates.filter(s=>!dateFilter||s.id===dateFilter);
  const rec=records(player,list),t=tally(rec),filtered=rec.filter(g=>!outcome||g.win===(outcome==="Wins"));
@@ -21096,7 +21525,7 @@ function profileHTML(){
  return `${jump("players","All players")}<div class="row tools"><h2>${player}</h2><select id="dates" aria-label="Session"><option value="">All sessions</option>${dates.map(s=>`<option value="${s.id}" ${s.id===dateFilter?"selected":""}>${s.short}</option>`).join("")}</select></div>
  ${warning(list)}
  <div class="metrics">${metrics.map(([n,l])=>`<div><b>${n}</b>${l}</div>`).join("")}</div>
- <p class="note">Only completed matches count. Points exclude compensation.</p>
+ ${charts(rec)}<p class="note">Only completed matches count. Points exclude compensation.</p>
  ${CUR.roster.includes(player)?`<button class="link" data-act="filter" data-name="${player}" data-id="${CUR.id}">${CUR.short} · Full schedule ${icon("arrow")}</button>`:""}
  ${rec.length?`<h3>Session results</h3><div class="panel">${list.map(s=>{
  const d=sessionData(s),stats=computeStats(s,d.scores,d.final),p=stats.find(x=>x.name===player);
@@ -21108,7 +21537,7 @@ function profileHTML(){
 }
 function sessionHead(){
  const fin=isClosed(S.scores);
- return `<div class="row session"><strong>${CUR.short} · ${scoredCount()}/${CUR.total} scored</strong><button class="btn pri" data-act="end">${isAdmin&&!fin?"End session":"Results"}</button></div>
+ return `<div class="row session"><strong>${CUR.short} · ${scoredCount()}/${CUR.total} scored</strong>${isAdmin?draftButton("start","New session","btn new"):""}<button class="btn pri" data-act="end">${isAdmin&&!fin?"End session":"Results"}</button></div>
  <div class="seg"><button data-act="tab" data-v="play" aria-pressed="${view==="play"}">Round ${S.round}</button><button data-act="tab" data-v="rounds" aria-pressed="${view==="rounds"}">All rounds</button></div>`
 }
 function searchPlayers(){
@@ -21122,13 +21551,15 @@ function render(){
  const app=document.getElementById("app"),same=view===lastScreen;
  const before=document.activeElement,focus=same&&before.closest("#app")?before.outerHTML:null;
  const open=same?[...app.querySelectorAll("details[open] summary")].map(el=>el.textContent):[];
- const screen={home:homeHTML,players:playersHTML,profile:profileHTML,results:resultsHTML,history:historyHTML,hist:histDetailHTML,table:tableHTML,admin:adminHTML,rounds:roundsHTML,play:playHTML}[view];
+ if(view==="create"&&!isAdmin)view="admin";
+ const screen={create:createHTML,home:homeHTML,players:playersHTML,profile:profileHTML,results:resultsHTML,history:historyHTML,hist:histDetailHTML,table:tableHTML,admin:adminHTML,rounds:roundsHTML,play:playHTML}[view];
  const finNow=isClosed(S.scores);const session=["play","rounds","table"].includes(view);
  app.innerHTML=nav()+`<main class="${view}" ${picker?"inert":""}>${session||view==="admin"||view==="results"||view==="home"&&(isAdmin||!finNow||conn.error)?'<div id="sync" role="status"></div>':""}${isAdmin&&!storageOK?'<div class="warn">Storage unavailable. Keep this tab open until all changes upload.</div>':""}
  ${session?sessionHead():""}${chipsHTML()}${screen()}</main>`+pickerHTML();
  lastScreen=view;
  updateStatus();
  if(view==="players")searchPlayers();
+ const activeBar=document.querySelector('.plot[aria-pressed="true"]');if(activeBar)inspectBar(+activeBar.dataset.chartIndex);
  document.querySelectorAll("details").forEach(el=>el.open=open.includes(el.querySelector("summary").textContent));
  const chips=document.getElementById("chips"),cur=chips?.querySelector(".cur");
  if(cur)chips.scrollLeft=cur.offsetLeft-chips.clientWidth/2+cur.offsetWidth/2;
@@ -21153,7 +21584,7 @@ document.addEventListener("input",e=>{if(e.target.id==="search"){query=e.target.
 document.addEventListener("change",e=>{
  const {id,value}=e.target;
  if(id==="filter")filterBy(value,view==="hist"?histId:CUR.id);
- if(id==="dates"){dateFilter=value;outcome="";render()}
+ if(id==="dates"){chartGame="";dateFilter=value;outcome="";render()}
  if(id==="outcome"){outcome=value;render()}
 });
 
@@ -21297,7 +21728,7 @@ function adminHTML(){
     '<p class="note">Session: '+esc(CUR.title)+', '+esc(CUR.short)+'. '+(closed?'It has ended, so the final table is showing.':'It is live.')+'</p>'+
     '<p class="note">'+(n? n+' change'+(n>1?'s':'')+' waiting to upload.' : 'Everything is uploaded. Viewers see scores live.')+'</p>'+
     (conn.error?'<div class="warn">Last problem: '+esc(conn.error)+'</div>':'')+
-    '<div class="btns"><button class="btn accent" data-act="sync">Upload now</button>'+
+    '<div class="btns"><button class="btn pri" data-build="start">New session</button><button class="btn accent" data-act="sync">Upload now</button>'+
     (closed?'<button class="btn" data-act="reopen">Reopen session (remove compensation)</button>':'<button class="btn" data-act="end">End session</button>')+
     '<button class="btn" data-act="logout">Sign out</button>'+
     '<button class="btn danger" data-act="reset">Clear all scores (also for viewers)</button></div>'+
@@ -21317,13 +21748,20 @@ function pickerHTML(){
 }
 
 /* ================= Sync ================= */
-function pullRemote(id){
-  return sb.from("scores").select("round,court,score_a,score_b,updated_at").eq("session_id",id).then(function(r){
-    if(r.error) throw r.error;
+async function pullRemote(id){
+    const data=[];
+    for(;;){
+      let request=sb.from("scores").select("round,court,score_a,score_b,updated_at").eq("session_id",id);
+      if(SESS[id]?.total>=500)request=request.order("round").order("court").range(data.length,data.length+499);
+      const result=await request;
+      if(result.error)throw result.error;
+      data.push(...result.data);
+      if(!SESS[id]||SESS[id].total<500||result.data.length<500)break;
+    }
+    const r={data};
     var m={}, t={};
     (r.data||[]).forEach(function(x){ var k=key(x.round,x.court); t[k]=Date.parse(x.updated_at)||0; if(x.score_a!==null||x.score_b!==null) m[k]=[x.score_a,x.score_b]; });
     return {m:m,t:t};
-  });
 }
 function viewerApply(mp){
   if(isAdmin)return;
@@ -21345,7 +21783,7 @@ function onRealtime(p){
 }
 function poll(){
   if(!sb || isAdmin) return;
-  pullRemote(CUR.id).then(viewerApply).catch(function(e){ if(isAdmin)return; conn.error=errMsg(e); scheduleRender(); });
+  const session=CUR;pullRemote(session.id).then(mp=>{if(session===CUR)viewerApply(mp)}).catch(function(e){ if(isAdmin||session!==CUR)return; conn.error=errMsg(e); scheduleRender(); });
 }
 function startLive(){
   if(!sb || channel) return;
@@ -21354,7 +21792,7 @@ function startLive(){
       .on("postgres_changes",{event:"*",schema:"public",table:"scores",filter:"session_id=eq."+CUR.id},onRealtime)
       .subscribe(function(st){ conn.live=(st==="SUBSCRIBED"); updateStatus(); });
   }catch(e){ conn.live=false; }
-  setInterval(function(){ if(!document.hidden) poll(); },10000);
+  clearInterval(pollTimer);pollTimer=setInterval(function(){ if(!document.hidden) poll(); },10000);
 }
 function queue(k){ if(S.pending.indexOf(k)<0) S.pending.push(k); save(); flush(); }
 function flush(){
@@ -21377,7 +21815,8 @@ function flush(){
 }
 function reconcileAdmin(){
   if(!sb) return Promise.resolve();
-  return pullRemote(CUR.id).then(function(mp){
+  const session=CUR;return pullRemote(session.id).then(function(mp){
+    if(session!==CUR)return;
     if(!isAdmin)return; if(S.pending.length){ flush(); return; }
     if(canon(S.scores)===canon(mp.m)) return;
     var localN=countVals(S.scores), remoteN=countVals(mp.m);
@@ -21443,6 +21882,7 @@ document.addEventListener("click",function(e){
   var b=e.target.closest("[data-act]"); if(!b) return;
   if(b.id==="pickmodal" && e.target!==b) return;
   var act=b.getAttribute("data-act"), k=b.getAttribute("data-k"), ti=parseInt(b.getAttribute("data-t"),10);
+  if(publishing)return;
   if(ADMIN_ACTS.indexOf(act)>=0 && !isAdmin) return;
   if(act==="inc"||act==="dec"){
     var s=getScore(parseInt(k,10),parseInt(k.split("-")[1],10)); var v=s[ti]===null?0:s[ti];
@@ -21463,7 +21903,7 @@ document.addEventListener("click",function(e){
     if(["history","players"].includes(view))ensureAllHist();
     render();window.scrollTo(0,0)
   }
-  else if(act==="profile"){player=b.dataset.name;selected=dateFilter=outcome="";view="profile";render();window.scrollTo(0,0)}
+  else if(act==="profile"){player=b.dataset.name;chartGame="";selected=dateFilter=outcome="";view="profile";render();window.scrollTo(0,0)}
   else if(act==="period"){dateFilter=dateFilter===b.dataset.id?"":b.dataset.id;outcome="";render();window.scrollTo(0,0)}
   else if(act==="filter")filterBy(b.dataset.name,b.dataset.id);
   else if(act==="clear")filterBy("",view==="hist"?histId:CUR.id);
@@ -21529,18 +21969,23 @@ function makePDF(x){
   doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(255,255,255); doc.text("Session results  |  "+x.sess.dateLong,M,28);
   y=46; doc.setTextColor(38,32,34); doc.setFontSize(10); doc.text(summaryLine(x),M,y); y+=9;
   function ensure(h){ if(y+h>280){ doc.addPage(); y=18; } }
+  function fitText(text,x,y,width){
+    const size=doc.getFontSize();
+    doc.setFontSize(Math.min(size,size*width/doc.getTextWidth(text)));
+    doc.text(text,x,y);doc.setFontSize(size)
+  }
   function head(cols){ ensure(14); var cx=M; doc.setFillColor(194,22,36); doc.rect(M,y,W-2*M,7,"F"); doc.setTextColor(255,255,255); doc.setFont("helvetica","bold"); doc.setFontSize(9);
     cols.forEach(function(c){ doc.text(c.t,c.al==="l"?cx+2:cx+c.w/2,y+4.8,{align:c.al==="l"?"left":"center"}); cx+=c.w; }); y+=7; doc.setTextColor(38,32,34); }
   function h2(t){ ensure(20); doc.setFont("helvetica","bold"); doc.setFontSize(13); doc.setTextColor(194,22,36); doc.text(t,M,y); y+=5; }
   h2("Points table");
   var pc=[{t:"Player",w:46,al:"l"},{t:"Played",w:22},{t:"Won",w:20},{t:"Lost",w:20},{t:"Points",w:24},{t:"Comp.",w:24},{t:"Total",w:26}];
   head(pc);
-  stats.forEach(function(p,i){ ensure(8); if(i%2===0){ doc.setFillColor(255,245,240); doc.rect(M,y,W-2*M,6.6,"F"); }
-    doc.setFont("helvetica","bold"); doc.setFontSize(9.5); doc.setTextColor(38,32,34); doc.text((i+1)+". "+p.name,M+2,y+4.6);
+  stats.forEach(function(p,i){ if(y+8>280){doc.addPage();y=18;head(pc)} if(i%2===0){ doc.setFillColor(255,245,240); doc.rect(M,y,W-2*M,6.6,"F"); }
+    doc.setFont("helvetica","bold"); doc.setFontSize(9.5); doc.setTextColor(38,32,34); fitText((i+1)+". "+p.name,M+2,y+4.6,42);
     doc.setFont("helvetica","normal"); var cx=M+46;
     [p.mp,p.w,p.l,p.pf,(x.final?(p.comp>0?"+"+p.comp:"0"):"-")].forEach(function(v,j){ var w=[22,20,20,24,24][j]; doc.text(String(v),cx+w/2,y+4.6,{align:"center"}); cx+=w; });
     doc.setFont("helvetica","bold"); doc.text(String(p.total),cx+13,y+4.6,{align:"center"}); y+=6.6; });
-  y+=1; doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(90,110,100);
+  ensure(15); y+=1; doc.setFont("helvetica","normal"); doc.setFontSize(8); doc.setTextColor(90,110,100);
   doc.text("Points = points your team scored in each of your matches, added up. Ranked by Total, then wins, then point difference.",M,y+3); y+=5;
   doc.text(compNote(x),M,y+3); y+=8; doc.setTextColor(38,32,34);
   h2("Round results");
@@ -21551,9 +21996,9 @@ function makePDF(x){
     if(i%2===0){ doc.setFillColor(255,245,240); doc.rect(M,y,W-2*M,6.6,"F"); }
     doc.setFontSize(9.5); doc.setFont("helvetica","normal"); doc.setTextColor(38,32,34);
     doc.text(String(r.r),M+6,y+4.6,{align:"center"}); doc.text(String(r.c),M+12+7,y+4.6,{align:"center"}); doc.text(r.type,M+26+2,y+4.6);
-    doc.setFont("helvetica",r.aw?"bold":"normal"); doc.text(r.a,M+52+2,y+4.6);
+    doc.setFont("helvetica",r.aw?"bold":"normal"); fitText(r.a,M+52+2,y+4.6,48);
     doc.setFont("helvetica","bold"); doc.text(r.sa===null?"-":(r.sa+" - "+r.sb),M+104+13,y+4.6,{align:"center"});
-    doc.setFont("helvetica",r.bw?"bold":"normal"); doc.text(r.b,M+130+2,y+4.6);
+    doc.setFont("helvetica",r.bw?"bold":"normal"); fitText(r.b,M+130+2,y+4.6,48);
     y+=6.6;
   });
   var n=doc.getNumberOfPages();
@@ -21632,6 +22077,7 @@ try{
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {global:{fetch:plainFetch},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   }
 }catch(e){ sb=null; }
+try{const defs=JSON.parse(localStorage.getItem(CATALOG)||"[]");defs.forEach(validateSchedule);installSchedules(defs,true)}catch{}
 adminEmail=storedAuthUser(); isAdmin=!!adminEmail;
 loadState();
 ensureAllHist();
@@ -21644,8 +22090,10 @@ if(sb){
     });
   }catch(e){}
   startLive();
+  discover();setInterval(()=>{if(!document.hidden)discover()},15000);
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)discover()});
   if(isAdmin){ reconcileAdmin(); } else { poll(); }
-  window.addEventListener("online",function(){ ensureAllHist(); if(isAdmin) flush(); else poll(); });
+  window.addEventListener("online",function(){ discover(); ensureAllHist(); if(isAdmin) flush(); else poll(); });
 }
 </script>
 </body>
