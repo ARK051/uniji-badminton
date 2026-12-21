@@ -21040,10 +21040,21 @@ function howHTML(final){
 }
 
 /* ================= Storage ================= */
+let checkingFinal=false;
+function canScore(){return isAdmin&&!checkingFinal&&!isClosed(S.scores)}
 function loadState(){
+  checkingFinal=!!(isAdmin&&sb);
   S.scores={}; S.ts={}; S.pending=[]; S.round=null;
   try{
     var raw = localStorage.getItem(isAdmin ? STORE_KEY : CACHE_KEY);
+    if(isAdmin){
+      // A viewer may already have downloaded the final result on this device.
+      const cached=localStorage.getItem(CACHE_KEY);
+      if(cached&&isClosed(JSON.parse(cached).scores||{})){
+        if(raw&&JSON.parse(raw).pending?.length)localStorage.setItem(STORE_KEY+"-unsynced",raw);
+        raw=cached;
+      }
+    }
     if(raw){ var o = JSON.parse(raw);
       if(o && o.scores){ S.scores=o.scores; S.ts=o.ts||{}; if(isAdmin){ S.pending=o.pending||[]; S.round=o.round||null; } } }
   }catch(e){ storageOK=false; }
@@ -21563,7 +21574,7 @@ document.addEventListener("click",async e=>{
 /* Live lineup editor. Work on a copy; the live score map is never written here. */
 let edit=null;
 function editableSession(){
- return isAdmin&&!isClosed(S.scores)&&CUR.rounds.some(r=>r.matches.some(m=>!hasVal(getScore(r.n,m.court))))
+ return canScore()&&CUR.rounds.some(r=>r.matches.some(m=>!hasVal(getScore(r.n,m.court))))
 }
 function editButton(){
  return editableSession()?'<button class="btn" data-lineup="start">Edit remaining matches</button>':""
@@ -21748,7 +21759,7 @@ function profileHTML(){
 }
 function sessionHead(){
  const fin=isClosed(S.scores);
- return `<div class="row session"><strong>${CUR.short} · ${scoredCount()}/${CUR.total} scored</strong>${isAdmin?draftButton("start","New session","btn new"):""}<button class="btn pri" data-act="end">${isAdmin&&!fin?"End session":"Results"}</button></div>
+ return `<div class="row session"><strong>${CUR.short} · ${scoredCount()}/${CUR.total} scored</strong>${isAdmin?draftButton("start","New session","btn new"):""}<button class="btn pri" data-act="end">${canScore()?"End session":"Results"}</button></div>
  ${editableSession()?'<div class="reviseButton">'+editButton()+'</div>':""}
  <div class="seg"><button data-act="tab" data-v="play" aria-pressed="${view==="play"}">Round ${S.round}</button><button data-act="tab" data-v="rounds" aria-pressed="${view==="rounds"}">All rounds</button></div>`
 }
@@ -21804,11 +21815,12 @@ function updateStatus(){
   var el=document.getElementById("sync"); if(!el) return;
   var txt, cls="sync", n=S.pending.length;
   if(isAdmin){
-    if(!sb){ txt="Admin - saving on this phone only"; cls+=" warn"; }
+    if(checkingFinal){ txt="Checking session status…"; }
+    else if(!sb){ txt="Admin - saving on this phone only"; cls+=" warn"; }
     else if(n && conn.error){ txt="Admin - offline, "+n+" waiting to upload"; cls+=" warn"; }
     else if(conn.error){ txt="Admin - problem saving, see Admin tab"; cls+=" warn"; }
     else if(n){ txt="Admin - saving..."; }
-    else { txt="Admin - synced, viewers see this live"; cls+=" ok"; }
+    else { txt=isClosed(S.scores)?"Final results · Scores locked":"Admin - synced, viewers see this live"; cls+=" ok"; }
   } else {
     if(isClosed(S.scores)){ txt=conn.error?"Offline · saved results":"Final results"; cls+=" ok"; }
     else if(conn.error){txt="Offline · "+(scoredCount()?"saved results":"scores unavailable");cls+=" warn";}
@@ -21835,7 +21847,7 @@ function teamHTML(r,m,ti){
   var arr=ti===0?m.a:m.b, s=getScore(r.n,m.court), st=status(s[0],s[1]);
   var win = st==="valid" && ((ti===0 && s[0]>s[1]) || (ti===1 && s[1]>s[0]));
   var k=key(r.n,m.court), nm=pair(arr)+(win?'<span class="tag">WON</span>':'');
-  if(!isAdmin){
+  if(!canScore()){
     var shown=(st==="valid")?s[ti]:null;
     return '<div class="team'+(win?' win':'')+'"><div class="vrow"><div class="names">'+nm+'</div>'+
       '<div class="vscore'+(shown===null?' none':'')+'" aria-label="Score for '+esc(team(arr))+': '+(shown===null?'not played':shown)+'">'+(shown===null?'-':shown)+'</div></div></div>';
@@ -21849,9 +21861,10 @@ function teamHTML(r,m,ti){
 }
 function matchHTML(r,m){
   var s=getScore(r.n,m.court), st=status(s[0],s[1]), msg, cls="";
-  if(st==="valid"){ msg=(isAdmin?"Saved: ":"Final: ")+s[0]+" - "+s[1]; cls=" ok"; }
-  else if(isAdmin && st==="partial"){ msg="Enter the other team's score"; }
-  else if(isAdmin && st==="invalid"){ msg="Not counted. One team must have exactly "+TARGET+" and the other "+(TARGET-1)+" or less."; cls=" bad"; }
+  if(st==="valid"){ msg=(canScore()?"Saved: ":"Final: ")+s[0]+" - "+s[1]; cls=" ok"; }
+  else if(isClosed(S.scores)){ msg="Unscored · session ended"; }
+  else if(canScore() && st==="partial"){ msg="Enter the other team's score"; }
+  else if(canScore() && st==="invalid"){ msg="Not counted. One team must have exactly "+TARGET+" and the other "+(TARGET-1)+" or less."; cls=" bad"; }
   else msg=(st==="empty")?"Not played yet":"Being entered";
   return '<section class="card" aria-label="Court '+m.court+'"><div class="ch"><span>Court '+m.court+'</span><span class="badge b-'+m.type+'">'+(m.type==="S"?"\u2605 ":"")+category(m)+'</span></div>'+
     teamHTML(r,m,0)+teamHTML(r,m,1)+'<div class="stat'+cls+'">'+msg+'</div></section>';
@@ -21859,13 +21872,13 @@ function matchHTML(r,m){
 function playHTML(){
   var r=CUR.rounds[S.round-1], ph=phaseOf(CUR,r.n);
   var h='<h2>Round '+r.n+' of '+CUR.rounds.length+'</h2>'+(ph?'<div class="phase">'+esc(ph).replace("Adan",person("Adan"))+'</div>':'');
-  if(isClosed(S.scores)) h+='<div class="banner fin"><b>Session ended.</b> Final points are in the Points tab.</div>';
+  if(isClosed(S.scores)) h+='<div class="banner fin"><b>Session ended.</b> Scores are locked. See Points for the final standings.</div>';
   if(!isAdmin&&!isClosed(S.scores)){ var lr=firstOpenRound(); if(lr!==r.n) h+='<button class="btn accent" style="width:100%;margin-bottom:12px" data-act="golive">Go to live round ('+lr+')</button>'; }
   h+='<p class="hint">Tap a player’s name to see only their matches.</p><div class="courts">'+r.matches.map(function(m){ return matchHTML(r,m); }).join("")+"</div>";
   h+='<details><summary>Resting this round ('+r.rest.length+')</summary>'+r.rest.map(n=>person(n)).join(' ')+'</details>';
   h+='<div class="nav2"><button class="btn" data-act="prev"'+(r.n===1?' disabled':'')+'>Previous</button>'+
      '<button class="btn pri" data-act="next"'+(r.n===CUR.rounds.length?' disabled':'')+'>Next round</button></div>';
-  if(isAdmin && r.n===CUR.rounds.length && !isClosed(S.scores)) h+='<button class="btn accent" style="width:100%" data-act="end">End session and get results</button>';
+  if(canScore() && r.n===CUR.rounds.length) h+='<button class="btn accent" style="width:100%" data-act="end">End session and get results</button>';
   return h;
 }
 
@@ -21937,17 +21950,17 @@ function adminHTML(){
   }
   var n=S.pending.length, closed=isClosed(S.scores);
   return '<h2>Admin</h2><p>Signed in as <b>'+esc(adminEmail||"admin")+'</b></p>'+
-    '<p class="note">Session: '+esc(CUR.title)+', '+esc(CUR.short)+'. '+(closed?'It has ended, so the final table is showing.':'It is live.')+'</p>'+
+    '<p class="note">Session: '+esc(CUR.title)+', '+esc(CUR.short)+'. '+(closed?'Session ended. Scores are locked.':'It is live.')+'</p>'+
     '<p class="note">'+(n? n+' change'+(n>1?'s':'')+' waiting to upload.' : 'Everything is uploaded. Viewers see scores live.')+'</p>'+
     (conn.error?'<div class="warn">Last problem: '+esc(conn.error)+'</div>':'')+
-    '<div class="btns">'+editButton()+'<button class="btn pri" data-build="start">New session</button><button class="btn accent" data-act="sync">Upload now</button>'+
-    (closed?'<button class="btn" data-act="reopen">Reopen session (remove compensation)</button>':'<button class="btn" data-act="end">End session</button>')+
+    '<div class="btns">'+editButton()+'<button class="btn pri" data-build="start">New session</button>'+(n?'<button class="btn accent" data-act="sync">Upload now</button>':'')+
+    (canScore()?'<button class="btn" data-act="end">End session</button>':'')+
     '<button class="btn" data-act="logout">Sign out</button>'+
-    '<button class="btn danger" data-act="reset">Clear all scores (also for viewers)</button></div>'+
+    (canScore()?'<button class="btn danger" data-act="reset">Clear all scores (also for viewers)</button>':'')+'</div>'+
     '<p class="note">To share the live view, send friends the address of this page. They do not need to log in.</p>';
 }
 function pickerHTML(){
-  if(!picker || !isAdmin) return "";
+  if(!picker || !canScore()) return "";
   var p=picker.k.split("-"), rn=parseInt(p[0],10), cn=parseInt(p[1],10), ti=picker.t;
   var r=CUR.rounds[rn-1], m=r.matches.filter(function(x){return x.court===cn;})[0];
   var arr=ti===0?m.a:m.b, s=getScore(rn,cn), cur=s[ti], st=status(s[0],s[1]), g="";
@@ -21977,24 +21990,56 @@ async function pullRemote(id){
 }
 function viewerApply(mp){
   if(isAdmin)return;
+  if(isClosed(S.scores)&&!isClosed(mp.m))return;
   var changed = canon(S.scores)!==canon(mp.m) || !conn.last || !!conn.error;
   S.scores=mp.m; S.ts=mp.t; conn.last=new Date(); conn.error="";
   if(!userNav || !S.round) S.round=firstOpenRound();
   save();
   if(changed) scheduleRender(); else updateStatus();
 }
+// A published end marker takes precedence over any stale admin cache or queue.
+function acceptFinal(mp){
+  if(!isAdmin||!isClosed(mp.m))return false;
+  clearTimeout(retryT);
+  const stale=S.pending.length&&canon(S.scores)!==canon(mp.m);
+  if(stale){
+    try{localStorage.setItem(STORE_KEY+"-unsynced",JSON.stringify(S))}catch{}
+    toast("Session ended. Unsynced changes were not uploaded.")
+  }
+  S.scores=mp.m; S.ts=mp.t; S.pending=[]; conn.error="";conn.last=new Date();
+  picker=null; dialogTrigger="";
+  if(view==="revise"){edit=null;view="play"}
+  save();
+  try{localStorage.setItem(CACHE_KEY,JSON.stringify({scores:S.scores,ts:S.ts}))}catch{}
+  render();return true
+}
 function onRealtime(p){
-  if(isAdmin) return;
   var row=(p.eventType==="DELETE") ? p.old : p.new;
   if(!row || (row.session_id && row.session_id!==CUR.id) || row.round==null) return;
   var k=key(row.round,row.court);
+  if(isAdmin){
+    if(k===CLOSE_KEY&&p.eventType!=="DELETE"&&row.score_a===1&&!isClosed(S.scores)){
+      S.scores[CLOSE_KEY]=[1,null];picker=null;dialogTrigger="";
+      if(view==="revise"){edit=null;view="play"}
+      render();reconcileAdmin()
+    }
+    return
+  }
+  if(isClosed(S.scores))return;
   if(p.eventType==="DELETE" || (row.score_a===null && row.score_b===null)) delete S.scores[k]; else S.scores[k]=[row.score_a,row.score_b];
   S.ts[k]=Date.parse(row.updated_at)||Date.now(); conn.last=new Date(); conn.error="";
   if(!userNav) S.round=firstOpenRound();
   save(); scheduleRender();
 }
 function poll(){
-  if(!sb || isAdmin) return;
+  if(!sb)return;
+  if(isAdmin){
+    if(!checkingFinal&&!isClosed(S.scores)&&!flushing){
+      const active=CUR;
+      pullRemote(active.id).then(mp=>{if(active===CUR)acceptFinal(mp)}).catch(()=>{})
+    }
+    return
+  }
   const session=CUR;pullRemote(session.id).then(mp=>{if(session===CUR)viewerApply(mp)}).catch(function(e){ if(isAdmin||session!==CUR)return; conn.error=errMsg(e); scheduleRender(); });
 }
 function startLive(){
@@ -22007,57 +22052,92 @@ function startLive(){
   clearInterval(pollTimer);pollTimer=setInterval(function(){ if(!document.hidden) poll(); },10000);
 }
 function queue(k){ if(S.pending.indexOf(k)<0) S.pending.push(k); save(); flush(); }
-function flush(){
-  if(!isAdmin || !sb || flushing || !S.pending.length) return;
-  flushing=true; clearTimeout(retryT); updateStatus();
-  (function step(){
-    if(!S.pending.length){ flushing=false; conn.error=""; save(); updateStatus(); scheduleRender(); return; }
-    var k=S.pending[0], p=k.split("-"), sc=S.scores[k]||[null,null], ts=S.ts[k]||Date.now();
-    sb.from("scores").upsert({session_id:CUR.id,round:parseInt(p[0],10),court:parseInt(p[1],10),score_a:sc[0],score_b:sc[1],updated_at:new Date(ts).toISOString()},{onConflict:"session_id,round,court"})
-      .then(function(r){
-        if(r.error) throw r.error;
-        if(S.pending[0]===k && (S.ts[k]||0)===ts) S.pending.shift();
-        save(); step();
-      })
-      .catch(function(e){
-        flushing=false; conn.error=errMsg(e); updateStatus();
-        retryT=setTimeout(flush,8000);
-      });
-  })();
+async function flush(){
+  if(!isAdmin||checkingFinal||!sb||flushing||!S.pending.length)return;
+  // An offline finish may still need to upload the last live scores, then the marker.
+  if(isClosed(S.scores)&&!S.pending.includes(CLOSE_KEY))return;
+  flushing=true;clearTimeout(retryT);
+  const session=CUR;
+  try{
+    while(isAdmin&&session===CUR&&S.pending.length){
+      const mp=await pullRemote(session.id);
+      if(!isAdmin||session!==CUR||acceptFinal(mp)||!S.pending.length)return;
+      if(isClosed(S.scores)&&!S.pending.includes(CLOSE_KEY))return;
+      const k=S.pending[0], [round,court]=k.split("-").map(Number);
+      const [score_a,score_b]=S.scores[k]||[null,null], ts=S.ts[k];
+      const result=await sb.from("scores").upsert({session_id:session.id,round,court,score_a,score_b,updated_at:new Date(ts||Date.now()).toISOString()},{onConflict:"session_id,round,court"});
+      if(result.error)throw result.error;
+      if(!isAdmin||session!==CUR)return;
+      if(S.pending[0]===k&&S.ts[k]===ts)S.pending.shift();
+      if(k===CLOSE_KEY&&isClosed(S.scores)){
+        try{localStorage.setItem(CACHE_KEY,JSON.stringify({scores:S.scores,ts:S.ts}))}catch{}
+      }
+      save()
+    }
+    conn.error=""
+  }catch(e){
+    conn.error=errMsg(e);retryT=setTimeout(flush,8000)
+  }finally{
+    flushing=false;updateStatus();scheduleRender()
+  }
 }
 function reconcileAdmin(){
   if(!sb) return Promise.resolve();
   const session=CUR;return pullRemote(session.id).then(function(mp){
     if(session!==CUR)return;
-    if(!isAdmin)return; if(S.pending.length){ flush(); return; }
+    if(!isAdmin)return;
+    checkingFinal=false;
+    if(acceptFinal(mp))return;
+    if(S.pending.length){ flush(); return; }
+    if(isClosed(S.scores))return;
     if(canon(S.scores)===canon(mp.m)) return;
     var localN=countVals(S.scores), remoteN=countVals(mp.m);
     if(localN===0 && !hasVal(S.scores[CLOSE_KEY])){ S.scores=mp.m; S.ts=mp.t; S.round=firstOpenRound(); save(); scheduleRender(); return; }
     var up=confirm("This phone has "+localN+" scored matches saved. The live scoreboard has "+remoteN+".\n\nOK = upload this phone's scores (viewers will see them)\nCancel = use the live scores and replace this phone's");
     if(up){
-      return sb.from("scores").delete().eq("session_id",CUR.id).then(function(r){
+      return sb.from("scores").delete().eq("session_id",CUR.id).neq("round",100).then(function(r){
         if(r.error) throw r.error;
+        if(!canScore()||session!==CUR)return;
         Object.keys(S.scores).forEach(function(k){ if(hasVal(S.scores[k])){ S.ts[k]=Date.now(); if(S.pending.indexOf(k)<0) S.pending.push(k); } });
         save(); flush();
       });
     }
     S.scores=mp.m; S.ts=mp.t; S.pending=[]; S.round=firstOpenRound(); save(); scheduleRender();
-  }).catch(function(e){ conn.error=errMsg(e); updateStatus(); });
+  }).catch(function(e){ conn.error=errMsg(e); updateStatus(); }).finally(function(){
+    if(session===CUR&&isAdmin){checkingFinal=false;scheduleRender()}
+  });
 }
 
 /* ================= Actions ================= */
 function setScore(k,ti,val){
-  if(!isAdmin) return;
+  if(!canScore()||k===CLOSE_KEY)return;
   var cur=S.scores[k] ? S.scores[k].slice() : [null,null];
   cur[ti]=val;
   if(cur[0]===null && cur[1]===null) delete S.scores[k]; else S.scores[k]=cur;
   S.ts[k]=Date.now();
   save(); render(); queue(k);
 }
-function setClosed(flag){
-  if(!isAdmin) return;
-  if(flag) S.scores[CLOSE_KEY]=[1,null]; else delete S.scores[CLOSE_KEY];
-  S.ts[CLOSE_KEY]=Date.now(); save(); render(); queue(CLOSE_KEY);
+function finalizeSession(){
+  if(!canScore())return;
+  picker=null;dialogTrigger="";
+  S.scores[CLOSE_KEY]=[1,null];S.ts[CLOSE_KEY]=Date.now();
+  queue(CLOSE_KEY)
+}
+async function resetLiveScores(){
+  if(!canScore()||!sb)return;
+  if(flushing||S.pending.length){toast("Finish uploading before clearing scores");return}
+  if(!confirm("Delete all scores for this live session? This cannot be undone."))return;
+  const session=CUR;
+  checkingFinal=true;render();
+  try{
+    const mp=await pullRemote(session.id);
+    if(!isAdmin||session!==CUR||acceptFinal(mp)||isClosed(S.scores))return;
+    const result=await sb.from("scores").delete().eq("session_id",session.id).neq("round",100);
+    if(result.error)throw result.error;
+    if(!isAdmin||session!==CUR||isClosed(S.scores))return;
+    S.scores={};S.ts={};S.round=1;save();conn.error="";toast("All scores cleared")
+  }catch(e){conn.error=errMsg(e);toast("Could not clear scores: "+conn.error)}
+  finally{if(session===CUR){checkingFinal=false;render()}}
 }
 function toast(msg){
   var t=document.getElementById("toast"); if(t) t.remove();
@@ -22089,14 +22169,15 @@ function exportCtx(){
   if(view==="hist"){ var s=SESS[histId], d=sessionData(s); return {sess:s,scores:d.scores,final:true}; }
   return {sess:CUR,scores:S.scores,final:isClosed(S.scores)};
 }
-var ADMIN_ACTS=["inc","dec","win","pick","choose","clearpick","reset","sync","reopen"];
+var SCORE_ACTS=["inc","dec","win","pick","choose","clearpick","reset"];
 document.addEventListener("click",function(e){
   var b=e.target.closest("[data-act]"); if(!b) return;
   if(b.id==="pickmodal" && e.target!==b) return;
   var act=b.getAttribute("data-act"), k=b.getAttribute("data-k"), ti=parseInt(b.getAttribute("data-t"),10);
   if(publishing)return;
   if(view==="revise"&&act==="tab"&&!leaveLineup())return;
-  if(ADMIN_ACTS.indexOf(act)>=0 && !isAdmin) return;
+  if(SCORE_ACTS.includes(act)&&!canScore())return;
+  if((act==="choose"||act==="clearpick")&&!picker)return;
   if(act==="inc"||act==="dec"){
     var s=getScore(parseInt(k,10),parseInt(k.split("-")[1],10)); var v=s[ti]===null?0:s[ti];
     setScore(k,ti,Math.min(TARGET,act==="inc"?v+1:Math.max(0,v-1)));
@@ -22126,25 +22207,19 @@ document.addEventListener("click",function(e){
   else if(act==="histback"){ view="history"; render(); window.scrollTo(0,0); }
   else if(act==="histtab"){ selected=""; histTab=b.getAttribute("data-v"); render(); }
   else if(act==="end"){
-    if(isAdmin && !isClosed(S.scores)){
+    if(canScore()){
       var left=CUR.total-scoredCount();
-      if(!confirm((left>0?left+" matches have no valid score yet.\n\n":"")+"End the session? The final points table, including compensation points, will be shown to everyone. You can reopen it from the Admin tab.")) return;
-      setClosed(true);
+      if(!confirm((left>0?left+" matches have no valid score yet.\n\n":"")+"End the session? This permanently locks the scores and publishes the final standings with compensation. This cannot be undone.")) return;
+      finalizeSession();
     }
     view="results"; render(); window.scrollTo(0,0);
   }
-  else if(act==="reopen"){ if(confirm("Reopen the session? Compensation points will be removed from the table until you end it again.")){ setClosed(false); toast("Session reopened"); } }
+
   else if(act==="back"){ view="play"; render(); window.scrollTo(0,0); }
   else if(act==="login"){ doLogin(); }
   else if(act==="logout"){ doLogout(); }
   else if(act==="sync"){ if(!S.pending.length) toast("Nothing waiting"); else { flush(); toast("Uploading..."); } }
-  else if(act==="reset"){
-    if(!confirm("Delete every score for everyone (viewers too) for this session and start over? This cannot be undone.")) return;
-    if(flushing || S.pending.length){toast("Finish uploading before clearing scores");return;}
-    if(sb){ sb.from("scores").delete().eq("session_id",CUR.id).then(function(r){
-      if(r.error){ conn.error=errMsg(r.error); toast("Could not clear scores: "+conn.error); } else { S.scores={}; S.ts={}; S.pending=[]; S.round=1; save(); render(); conn.error=""; toast("All scores cleared"); }
-      updateStatus(); }); }
-  }
+  else if(act==="reset"){resetLiveScores()}
   else if(act==="pdf"){ try{ makePDF(exportCtx()); }catch(err){ alert("Could not make the PDF: "+err.message); } }
   else if(act==="docx"){ makeDOCX(exportCtx()).catch(function(err){ alert("Could not make the Word file: "+err.message); }); }
   else if(act==="copy"){ copyText(exportCtx()); }
