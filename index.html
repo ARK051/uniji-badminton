@@ -274,6 +274,22 @@ fieldset{border:none;margin:0;padding:0;min-width:0}
 .chartArea .plot{min-width:44px}
 .create .nav2 button{min-width:75px}
 @media(max-width:540px){.profile h2{font-size:28px}.editCourt select{max-width:100%}.setupFields label{min-width:0}}
+
+.toast{pointer-events:none}.reviseButton .btn{width:100%;color:var(--red);margin:4px 0 8px}
+.revise .full{width:100%}
+.lineupTools{margin:20px 0;padding:16px;background:white;border:1px solid var(--line);border-radius:14px}
+.lineupTools details{margin:0}
+.lineupTools summary{color:var(--red);padding-bottom:4px}
+.lineupTools select{display:block;width:100%;margin-top:6px}
+.lineupTools .duo{margin:12px 0}
+.protected{padding-bottom:14px}
+.protected p,.protected>b{margin-inline:16px}
+.protected .ch span{font-size:14px}
+.protected svg{width:16px;vertical-align:-4px}
+.compare{gap:20px;overflow-wrap:anywhere}
+.compare small{display:block;margin-bottom:5px}
+.compare>div+div{font-weight:750}
+@media(max-width:540px){.compare{grid-template-columns:1fr;gap:10px}.revise h2{font-size:26px}.lineupTools{padding:12px}.lineupTools .duo{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -21047,7 +21063,7 @@ function storedAuthUser(){
 }
 
 /* ================= Views ================= */
-function scheduleRender(){ if(rafId) return; rafId=requestAnimationFrame(function(){ rafId=0; if(!picker && view!=="create" && !(view==="admin"&&!isAdmin)) render(); else updateStatus(); }); }
+function scheduleRender(){ if(rafId) return; rafId=requestAnimationFrame(function(){ rafId=0; if(!picker && view!=="create" && view!=="revise" && !(view==="admin"&&!isAdmin)) render(); else updateStatus(); }); }
 var selected="", player="", dateFilter="", outcome="", query="", lastScreen="", dialogTrigger="";
 const paths={
  home:"M3 10 12 3l9 7v11h-6v-7H9v7H3Z",
@@ -21061,7 +21077,7 @@ const paths={
 };
 function icon(id){return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[id]}"/></svg>`}
 function nav(){
- const current=({create:"play",rounds:"play",hist:"history",results:"table",profile:"players"})[view]||view;
+ const current=({create:"play",revise:"play",rounds:"play",hist:"history",results:"table",profile:"players"})[view]||view;
  const tab=(key,label)=>`<button data-act="tab" data-v="${key}" ${current===key?'aria-current="page"':""}>${icon(key)}${label}</button>`;
  return `<header><div class="wrap"><button class="brand" data-act="tab" data-v="home"><svg width="39" height="40" viewBox="0 0 42 42" aria-hidden="true"><g transform="rotate(40 21 21)" fill="#ce1825"><path d="M3 6 12 2l4 23h-3zM14 2h14l-4 23h-6zM30 2l9 4-10 19h-3zM13 28h16v3a8 8 0 0 1-16 0z"/><path fill="#ff7a21" d="M7 14h28l-2 4H9z"/></g></svg><span>UNIJI <b>Badminton</b></span></button>
  <nav aria-label="Main">${tab("home","Home")}${tab("play",isClosed(S.scores)?"Session":"Live")}${tab("table","Points")}${tab("players","Players")}${tab("history","History")}</nav>
@@ -21119,7 +21135,7 @@ function homeHTML(){
 function sessionsHTML(list){
  return '<div class="panel">'+list.map(s=>{
  const d=sessionData(s),n=scoredIn(s,d.scores),top=computeStats(s,d.scores,d.final)[0];
- return `<div class="history"><button data-act="${s.current?"tab":"openhist"}" data-v="table" data-id="${s.id}">${s.short}${s.current?(d.final?" · Final":" · Current"):""} ${icon("next")}</button><div class="meta">${d.ready?n+" / "+s.total+" scored"+(n?" · Top "+person(top.name,s.id)+" ("+top.total+" pts)":""):d.loading?"Loading…":"Scores unavailable"}</div></div>`
+ return `<div class="history"><button data-act="${s.current?"tab":"openhist"}" data-v="table" data-id="${s.id}">${s.short}${s.current&&!d.final?" · Current":""} ${icon("next")}</button><div class="meta">${d.ready?n+" / "+s.total+" scored"+(n?" · Top "+person(top.name,s.id)+" ("+top.total+" pts)":""):d.loading?"Loading…":"Scores unavailable"}</div></div>`
  }).join("")+'</div>'
 }
 function warning(list){
@@ -21229,7 +21245,7 @@ function validateSchedule(d){
  if(!whole(d.courts,20)||!whole(d.count,99))throw Error("Use 1–99 rounds and 1–20 courts.");
  if(!Array.isArray(d.names)||!d.names.every(validName)||d.names.length<4||d.names.length>80)throw Error("Enter 4–80 player names, up to 20 characters each.");
  if(new Set(d.names.map(n=>n.toLowerCase())).size!==d.names.length)throw Error("Each player needs a unique name.");
- if(d.courts*4>d.names.length)throw Error("Each court needs four different players. Add players or reduce courts.");
+ if(!d.version&&d.courts*4>d.names.length)throw Error("Each court needs four different players. Add players or reduce courts.");
  if(!Array.isArray(d.rounds)||d.rounds.length!==d.count)throw Error("Complete the schedule first.");
  const played=new Set();
  d.rounds.forEach((round,i)=>{
@@ -21237,7 +21253,7 @@ function validateSchedule(d){
  if(!Array.isArray(round)||round.length!==d.courts||!round.some(Boolean))throw Error("Enable a court in round "+(i+1)+".");
  round.forEach((m,j)=>{
  if(m===null)return;
- if(!Array.isArray(m)||m.length!==5||!["M","W","X","S","O"].includes(m[0]))throw Error("Choose a match type.");
+ if(!Array.isArray(m)||m.length!==5||!["M","W","X","S","O","A"].includes(m[0]))throw Error("Choose a match type.");
  for(const n of m.slice(1)){
  if(!d.names.includes(n))throw Error("Complete round "+(i+1)+", court "+(j+1)+".");
  if(used.has(n))throw Error(n+" plays twice in round "+(i+1)+".");
@@ -21256,36 +21272,45 @@ function makeSession(d){
  const playing=matches.flatMap(m=>m.a.concat(m.b));
  return {n:i+1,matches,playing,rest:d.names.filter(n=>!playing.includes(n))}
  });
- return {id:d.id,brand:"SESSION",title:"Badminton",source:"db",dateLong:date.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),short:date.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),rounds,total:rounds.reduce((sum,r)=>sum+r.matches.length,0),roster:d.names.slice().sort()}
+ return {id:d.id,version:d.version||0,brand:"SESSION",title:"Badminton",source:"db",dateLong:date.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"}),short:date.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),rounds,total:rounds.reduce((sum,r)=>sum+r.matches.length,0),roster:d.names.slice().sort()}
 }
 function packSchedule(d){
  validateSchedule(d);
  const compact=[d.names,d.rounds.map(r=>r.map(m=>m&&[m[0],...m.slice(1).map(n=>d.names.indexOf(n))]))];
  const bytes=new TextEncoder().encode(JSON.stringify(compact));
  const parts=btoa(Array.from(bytes,x=>String.fromCharCode(x)).join("")).match(/.{1,1400}/g);
- const row=(suffix,n)=>({session_id:PREFIX+d.id+suffix,round:100,court:20,score_a:n,score_b:null});
+ const version=d.version?"/v"+String(d.version).padStart(8,"0"):"";
+ const row=(suffix,n)=>({session_id:PREFIX+d.id+version+suffix,round:100,court:20,score_a:n,score_b:null});
  return [row("",parts.length),...parts.map((p,i)=>row("/"+String(i).padStart(3,"0")+"/"+p,i))]
+}
+/* Each update is an immutable snapshot. The version marker is unique per
+   date, so two editors cannot both commit the same next revision. */
+function scheduleVersion(id){
+ return Number(id.slice(PREFIX.length+10).match(/^\/v(\d{8})(?:\/|$)/)?.[1]||0)
 }
 function unpackSchedules(rows){
  const groups=new Map();
  for(const row of rows){
- const id=row.session_id.slice(PREFIX.length, PREFIX.length+10);
+ const id=row.session_id.slice(PREFIX.length,PREFIX.length+10);
  if(!dateOK(id))throw Error("Invalid session date.");
- if(!groups.has(id))groups.set(id,{parts:[]});
+ const version=scheduleVersion(row.session_id);
+ if(!groups.has(id)||groups.get(id).version<version)groups.set(id,{version,parts:[]});
  const g=groups.get(id);
- if(row.session_id===PREFIX+id)g.size=row.score_a;
- else g.parts[row.score_a]=row.session_id.slice(PREFIX.length+15)
+ if(version<g.version)continue;
+ const suffix=row.session_id.slice(PREFIX.length+10+(version?10:0));
+ if(!suffix)g.size=row.score_a;
+ else g.parts[row.score_a]=suffix.slice(5)
  }
  return [...groups].map(([id,g])=>{
  if(!g.size||g.parts.filter(Boolean).length!==g.size)throw Error("Incomplete schedule for "+id);
  const [names,raw]=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(g.parts.join("")),c=>c.charCodeAt(0))));
  const rounds=raw.map(r=>r.map(m=>m&&[m[0],...m.slice(1).map(i=>names[i])]));
- const d={names,id,rounds,count:rounds.length,courts:rounds[0].length};
+ const d={names,id,rounds,count:rounds.length,courts:rounds[0].length,version:g.version};
  validateSchedule(d);return d
  }).sort((a,b)=>b.id.localeCompare(a.id))
 }
 async function fetchSchedules(){
- let rows=[];
+ const rows=[];
  for(;;){
  const {data,error}=await sb.from("scores").select("session_id,score_a").like("session_id",PREFIX+"%").order("session_id").range(rows.length,rows.length+499);
  if(error)throw error;
@@ -21294,19 +21319,30 @@ async function fetchSchedules(){
  }
 }
 function installSchedules(defs,boot=false){
- if(!defs.length||defs[0].id<=CUR.id)return;
- const additions=defs.filter(d=>!SESS[d.id]).map(makeSession);
- if(!additions.length)return;
+ if(!defs.length||defs[0].id<CUR.id)return;
+ const updates=defs.filter(d=>!SESS[d.id]||(d.version||0)>(SESS[d.id].version||0)).map(makeSession);
+ if(!updates.length)return;
  const old=CUR;
- old.current=false;
- SESSIONS.unshift(...additions);
- additions.forEach(s=>SESS[s.id]=s);
- CUR=SESSIONS[0];CUR.current=true;
+ for(const s of updates){
+ const i=SESSIONS.findIndex(item=>item.id===s.id);
+ if(i<0)SESSIONS.push(s);else SESSIONS[i]=s;
+ SESS[s.id]=s
+ }
+ SESSIONS.sort((a,b)=>b.id.localeCompare(a.id));
+ old.current=false;CUR=SESSIONS[0];CUR.current=true;
  catalog=defs;
  STORE_KEY="bn-store-"+CUR.id; CACHE_KEY="bn-cache-"+CUR.id;
  roster.splice(0,roster.length,...[...new Set(SESSIONS.flatMap(s=>s.roster))].sort());
  try{localStorage.setItem(CATALOG,JSON.stringify(defs))}catch{}
  if(boot)return;
+ if(selected&&!(view==="hist"?SESS[histId]:CUR).roster.includes(selected))selected="";
+ if(view==="profile"&&!roster.includes(player))view="players";
+ if(view==="profile"&&dateFilter&&!SESS[dateFilter].roster.includes(player))dateFilter="";
+ if(old.id===CUR.id){
+   // Never reload the score store or advance the scorer during a lineup change.
+   if(!isAdmin&&!userNav)S.round=firstOpenRound();
+   render();toast("Schedule updated · "+CUR.short);return
+ }
  HIST[old.id]={scores:S.scores,ready:true};
  if(channel){sb.removeChannel(channel);channel=null}
  conn={live:false,error:"",last:null};userNav=false;selected="";picker=null;
@@ -21316,19 +21352,25 @@ function installSchedules(defs,boot=false){
  if(isAdmin)reconcileAdmin();else poll();
  toast("New session · "+CUR.short)
 }
+function mayDiscover(){
+ return sb&&!publishing&&!S.pending.length&&!flushing&&!picker&&!["create","revise"].includes(view)
+}
 async function discover(){
- if(!sb||checking||publishing||S.pending.length||flushing||picker||view==="create")return;
+ if(!mayDiscover()||checking)return;
  checking=true;
  try{
- // Check just the newest date before pulling the full schedule list.
  const latest=await sb.from("scores").select("session_id").like("session_id",PREFIX+"%").order("session_id",{ascending:false}).range(0,0);
  if(latest.error)throw latest.error;
- if(!latest.data.length||latest.data[0].session_id.slice(PREFIX.length,PREFIX.length+10)<=CUR.id)return;
+ const newest=latest.data[0]?.session_id;
+ if(!newest)return;
+ const id=newest.slice(PREFIX.length,PREFIX.length+10);
+ if(id<CUR.id||id===CUR.id&&scheduleVersion(newest)<=(CUR.version||0))return;
  const defs=await fetchSchedules();
- if(!publishing&&!S.pending.length&&!flushing&&!picker&&view!=="create")installSchedules(defs)
+ if(mayDiscover())installSchedules(defs)
  }catch(e){console.warn("Session refresh failed",errMsg(e))}
  finally{checking=false}
 }
+
 
 /* Admin draft. Names are stored separately from match slots so an edit
    never silently moves a player to a different assignment. */
@@ -21384,10 +21426,10 @@ function rotate(d,blank){
  })
  })
 }
-function draftMatch(m,j){
- const optionsFor=(side,k)=>`<select aria-label="Court ${j+1}, team ${side}, player ${k%2?1:2}" data-court="${j}" data-slot="${k}"><option value="">Choose player</option>${options(draft.names,m[k])}</select>`;
+function draftMatch(m,j,names=draft.names){
+ const optionsFor=(side,k)=>`<select aria-label="Court ${j+1}, team ${side}, player ${k%2?1:2}" data-court="${j}" data-slot="${k}"><option value="">Choose player</option>${options(names,m[k])}</select>`;
  return `<section class="card"><div class="ch">Court ${j+1}<label class="use"><input type="checkbox" data-use="${j}" ${m?"checked":""}> In use</label></div>
- ${m?`<div class="editCourt"><label>Match type <select data-court="${j}" data-slot="0">${["O","M","W","X","S"].map(k=>`<option value="${k}" ${m[0]===k?"selected":""}>${TYPE_NAME[k]}</option>`).join("")}</select></label>
+ ${m?`<div class="editCourt"><label>Match type <select data-court="${j}" data-slot="0">${["O","M","W","X","S",...(m[0]==="A"?["A"]:[])].map(k=>`<option value="${k}" ${m[0]===k?"selected":""}>${TYPE_NAME[k]}</option>`).join("")}</select></label>
  <div>Team A</div><div class="duo">${optionsFor("A",1)}${optionsFor("A",2)}</div>
  <div>Team B</div><div class="duo">${optionsFor("B",3)}${optionsFor("B",4)}</div></div>`:""}</section>`
 }
@@ -21396,7 +21438,7 @@ function editHTML(){
  const dupe=used.find((n,i)=>used.indexOf(n)!==i);
  const issues=dupe?dupe+" plays twice. Change one slot.":!r.some(Boolean)?"Enable at least one court.":r.some(m=>m&&m.includes(""))?"Fill all four player slots on each active court.":"";
  return `<div class="row tools">${draftButton("setup","Edit setup","link")}<select aria-label="Jump to round" id="draftRound">${draft.rounds.map((_,i)=>`<option value="${i}" ${i===roundIndex?"selected":""}>Round ${i+1} of ${draft.count}</option>`).join("")}</select></div>
- ${r.map(draftMatch).join("")}
+ ${r.map((m,j)=>draftMatch(m,j)).join("")}
  ${issues?`<div class="warn" role="status">${esc(issues)}</div>`:""}
  <p class="note">Resting · ${draft.names.filter(n=>!used.includes(n)).map(esc).join(", ")||"No one"}</p>
  <div class="nav2">${roundIndex?draftButton("prev","Previous"):""}${roundIndex<draft.count-1?draftButton("next","Next round","btn pri"):""}${draftButton("review","Review",roundIndex===draft.count-1?"btn pri":"btn")}</div>`
@@ -21405,7 +21447,7 @@ function reviewHTML(){
  const s=makeSession(draft);
  return `<div class="row tools"><h3>${s.short} · ${s.total} matches</h3>${draftButton("edit","Edit rounds","link")}</div>
  <details><summary>Matches per player</summary><div class="loadList">${s.roster.map(n=>`<div class="row">${esc(n)}<b>${s.rounds.filter(r=>r.playing.includes(n)).length}</b></div>`).join("")}</div></details>
- <p class="note">Publishing starts this session for everyone and moves ${CUR.short} to history. Check the schedule first. Published pairings are fixed.</p>
+ <p class="note">Publishing starts this session for everyone and moves ${CUR.short} to history. Check the schedule first. You can edit unscored matches after publishing.</p>
  ${!isClosed(S.scores)?'<p class="warn">End the current session before publishing. Your draft is saved on this device.</p>':""}
  <div class="btns">${draftButton("publish",publishing?"Publishing…":"Publish and start","btn pri")}</div>
  <div class="panel">${s.rounds.map((r,i)=>`<div><div class="row"><b>Round ${r.n}</b><button class="link" data-build="edit" data-index="${i}">Edit</button></div>
@@ -21518,6 +21560,175 @@ document.addEventListener("click",async e=>{
  }catch(err){showDraftError(err)}
 });
 
+/* Live lineup editor. Work on a copy; the live score map is never written here. */
+let edit=null;
+function editableSession(){
+ return isAdmin&&!isClosed(S.scores)&&CUR.rounds.some(r=>r.matches.some(m=>!hasVal(getScore(r.n,m.court))))
+}
+function editButton(){
+ return editableSession()?'<button class="btn" data-lineup="start">Edit remaining matches</button>':""
+}
+function startLineup(){
+ if(!editableSession())return;
+ const courts=Math.max(...CUR.rounds.flatMap(r=>r.matches.map(m=>m.court)));
+ const before=CUR.rounds.map(r=>{
+ const row=Array(courts).fill(null);
+ for(const m of r.matches)row[m.court-1]=[m.type,...m.a,...m.b];
+ return row
+ });
+ const first=before.findIndex((row,i)=>row.some((m,j)=>m&&!hasVal(getScore(i+1,j+1))));
+ const current=S.round-1;
+ const index=before[current]?.some((m,j)=>m&&!hasVal(getScore(current+1,j+1)))?current:first;
+ edit={session:CUR,before,rounds:before.map(row=>row.map(m=>m&&m.slice())),names:CUR.roster.slice(),index,review:false,input:"",out:"",incoming:"",manual:new Set()};
+ view="revise";render();window.scrollTo(0,0)
+}
+function locked(i,j,scores=S.scores){
+ return hasVal(scAt(scores,i+1,j+1))
+}
+function lineupChanges(){
+ const changes=[];
+ edit.rounds.forEach((r,i)=>r.forEach((m,j)=>{
+ const prev=edit.before[i][j];
+ if(JSON.stringify(m)!==JSON.stringify(prev))changes.push({i,j,m,prev})
+ }));
+ return changes
+}
+function nextSchedule(scores=S.scores){
+ if(!isAdmin||edit.session!==CUR||isClosed(scores))throw Error("This session is no longer editable.");
+ const changes=lineupChanges();
+ if(!changes.length)throw Error("Change a matchup or a court before reviewing.");
+ for(const {i,j} of changes)if(locked(i,j,scores))throw Error("Round "+(i+1)+", court "+(j+1)+" has a score. Exit and reopen the editor.");
+ const rounds=edit.rounds;
+ const used=new Set(rounds.flatMap(r=>r.flatMap(m=>m?m.slice(1):[])));
+ const names=edit.names.filter(n=>used.has(n));
+ const d={id:CUR.id,version:(CUR.version||0)+1,names,rounds,count:rounds.length,courts:rounds[0].length};
+ validateSchedule(d);return d
+}
+function lineupText(m){
+ return m?`${esc(team(m.slice(1,3)))} vs ${esc(team(m.slice(3)))} · ${TYPE_NAME[m[0]]}`:"Court closed"
+}
+function lineupRound(){
+ const {rounds,index:i,names,out,incoming,input}=edit;
+ const row=rounds[i],used=row.flatMap(m=>m?m.slice(1).filter(Boolean):[]);
+ const dupe=used.find((n,k)=>used.indexOf(n)!==k);
+ const available=names.filter(n=>!used.includes(n));
+ const issue=dupe?dupe+" plays twice in this round.":!row.some(Boolean)?"Keep at least one court open.":row.some(m=>m?.includes(""))?"Choose a player for every empty slot.":"";
+ const choices=rounds.map((r,k)=>`<option value="${k}" ${k===i?"selected":""}>Round ${k+1}${r.every((m,j)=>!m||locked(k,j))?" · Scored":""}</option>`).join("");
+ return `<div class="row tools"><label for="editRound">${CUR.short}</label><select id="editRound">${choices}</select></div>
+ <p class="note">Any court with a score is locked, even if just one team has scored.</p>
+ <div class="lineupTools"><label for="arrival">Add a player</label>
+ <div class="nameField"><input id="arrival" list="returning" maxlength="20" placeholder="Player name" value="${esc(input)}"><datalist id="returning">${options(roster.filter(n=>!names.includes(n)),"")}</datalist><button class="btn" data-lineup="add">Add</button></div>
+ <details><summary>Replace a player from round ${i+1}</summary>
+ <div class="duo"><label>Leaving<select id="departing"><option value="">Select player</option>${options(names,out)}</select></label><label>Joining<select id="substitute"><option value="">Open slots</option>${options(names,incoming)}</select></label></div>
+ <p class="note">Only unscored courts change. Fill any open slots before saving.</p>
+ <button class="btn" data-lineup="swap">Apply to draft</button></details></div>
+ ${issue?`<div class="warn">${esc(issue)}</div>`:""}
+ ${row.map((m,j)=>{
+ if(!locked(i,j))return draftMatch(m,j,names);
+ const sc=getScore(i+1,j+1);
+ return `<section class="card protected"><div class="ch">Court ${j+1}<span>${icon("admin")} Locked</span></div><p>${lineupText(m)}</p><b>${sc.map(v=>v??"–").join(" – ")}</b></section>`
+ }).join("")}
+ <p class="note">Available this round · ${available.map(esc).join(", ")||"No other players"}</p>
+ <div class="nav2"><button class="btn" data-lineup="prev" ${i?"":"disabled"}>Previous</button><button class="btn" data-lineup="next" ${i+1===rounds.length?"disabled":""}>Next round</button></div>
+ <button class="btn pri full" data-lineup="review">Review changes (${lineupChanges().length})</button>`
+}
+function lineupHTML(){
+ return `<fieldset ${publishing?"disabled":""}><div class="row"><h2>${edit.review?"Review changes":"Edit matches"}</h2><button class="link" data-lineup="cancel">Cancel</button></div>
+ <div id="draftError" role="alert"></div>
+ ${edit.review?`<p class="note">Only these courts will change for viewers. All entered scores stay with their original teams.</p>
+ <div class="panel">${lineupChanges().map(({i,j,prev,m})=>`<div><div class="row"><b>Round ${i+1} · Court ${j+1}</b><button class="link" data-lineup="back" data-i="${i}">Edit</button></div>
+ <div class="duo compare"><div><small>Before</small>${lineupText(prev)}</div><div><small>After</small>${lineupText(m)}</div></div></div>`).join("")}</div>
+ <div class="btns"><button class="btn pri" data-lineup="save">${publishing?"Saving…":"Save changes"}</button><button class="btn" data-lineup="back">Keep editing</button></div>`:lineupRound()}</fieldset>`
+}
+function addArrival(){
+ let n=edit.input.trim().replace(/\s+/g," ");
+ if(!validName(n))throw Error("Enter a name of up to 20 characters.");
+ if(/^zayan$/i.test(n))n="Zayyan";
+ n=roster.find(p=>p.toLowerCase()===n.toLowerCase())||n;
+ if(edit.names.some(p=>p.toLowerCase()===n.toLowerCase()))throw Error(n+" is already available.");
+ edit.names.push(n);edit.incoming=n;edit.input="";
+ toast(n+" added. Assign a court to include them.")
+}
+function reclassify(m,i,j){
+ if(m.includes(""))return;
+ if(m[0]==="A"&&!m.slice(1).includes("Adan"))m[0]="O";
+ if(!["A","S"].includes(m[0])&&!edit.manual.has(key(i,j)))m[0]=guessType(m.slice(1,3),m.slice(3))
+}
+function replaceRemaining(){
+ const {out,incoming,index,rounds}=edit;
+ if(!out||out===incoming)throw Error("Choose a departing player and a different replacement.");
+ let count=0,open=0;
+ for(let i=index;i<rounds.length;i++){
+ const row=rounds[i];
+ const busy=incoming&&row.some(m=>m?.slice(1).includes(incoming));
+ row.forEach((m,j)=>{
+ if(!m||locked(i,j))return;
+ const k=m.indexOf(out,1);if(k<0)return;
+ m[k]=busy?"":incoming;count++;if(!m[k])open++;
+ reclassify(m,i,j)
+ })
+ }
+ if(!count)throw Error("No editable matches for "+out+" from this round.");
+ edit.out="";edit.incoming="";
+ toast(count+" matches changed"+(open?" · "+open+" slots need players":""))
+}
+async function commitLineup(){
+ const d=nextSchedule();
+ if(S.pending.length||flushing||!sb)throw Error("Finish syncing scores before updating the schedule.");
+ publishing=true;render();
+ try{
+ const defs=await fetchSchedules();
+ if(defs[0]?.id>CUR.id||(defs.find(x=>x.id===CUR.id)?.version||0)!==(CUR.version||0))throw Error("The schedule changed on another device. Cancel and reopen the editor.");
+ const remote=await pullRemote(d.id);
+ nextSchedule(remote.m);
+ if(canon(remote.m)!==canon(S.scores)||S.pending.length||flushing)throw Error("Scores changed. Refresh to load the latest results before editing.");
+ const {error}=await sb.from("scores").insert(packSchedule(d));
+ if(error)throw error.code==="23505"?Error("Another update was saved first. Reload before editing."):error;
+ const target=edit.index+1;
+ edit=null;selected="";view="play";S.round=target;
+ installSchedules([d,...defs.filter(x=>x.id!==d.id)]);
+ save();window.scrollTo(0,0)
+ }finally{publishing=false;if(view==="revise")render()}
+}
+function leaveLineup(){
+ if(lineupChanges().length&&!confirm("Discard your unpublished matchup changes?"))return false;
+ edit=null;view="play";return true
+}
+document.addEventListener("input",e=>{if(edit&&e.target.id==="arrival")edit.input=e.target.value});
+document.addEventListener("keydown",e=>{if(edit&&e.key==="Enter"&&e.target.id==="arrival"){e.preventDefault();document.querySelector('[data-lineup="add"]').click()}});
+document.addEventListener("change",e=>{
+ if(view!=="revise"||!isAdmin||publishing||edit.review)return;
+ const {id,value,checked,dataset:{court,slot,use}}=e.target;
+ const i=edit.index,row=edit.rounds[i];
+ if(id==="departing"){edit.out=value;return}
+ if(id==="substitute"){edit.incoming=value;return}
+ if(id==="editRound")edit.index=+value;
+ else if(use!==undefined&&!locked(i,+use))row[use]=checked?(edit.before[i][use]?.slice()||["O","","","",""]):null;
+ else if(court!==undefined&&!locked(i,+court)){
+ const m=row[court];m[slot]=value;
+ if(+slot===0)edit.manual.add(key(i,court));else reclassify(m,i,court)
+ }else return;
+ render();
+ if(court!==undefined)document.querySelector(`[data-court="${court}"][data-slot="${slot}"]`)?.focus({preventScroll:true})
+});
+document.addEventListener("click",async e=>{
+ const b=e.target.closest("[data-lineup]");if(!b||!isAdmin||publishing)return;
+ const a=b.dataset.lineup;
+ if(a==="start"){startLineup();return}
+ if(view!=="revise"||!edit)return;
+ try{
+ if(a==="cancel"){if(!leaveLineup())return;discover()}
+ if(a==="add")addArrival();
+ if(a==="swap")replaceRemaining();
+ if(a==="next")edit.index++;
+ if(a==="prev")edit.index--;
+ if(a==="review"){nextSchedule();document.getElementById("toast")?.remove();edit.review=true}
+ if(a==="back"){edit.review=false;edit.index=Number(b.dataset.i??edit.index)}
+ if(a==="save"){await commitLineup();return}
+ render();if(a!=="add"&&a!=="swap")window.scrollTo(0,0)
+ }catch(err){showDraftError(err)}
+});
+
 function profileHTML(){
  const dates=SESSIONS.filter(s=>s.roster.includes(player)),list=dates.filter(s=>!dateFilter||s.id===dateFilter);
  const rec=records(player,list),t=tally(rec),filtered=rec.filter(g=>!outcome||g.win===(outcome==="Wins"));
@@ -21538,6 +21749,7 @@ function profileHTML(){
 function sessionHead(){
  const fin=isClosed(S.scores);
  return `<div class="row session"><strong>${CUR.short} · ${scoredCount()}/${CUR.total} scored</strong>${isAdmin?draftButton("start","New session","btn new"):""}<button class="btn pri" data-act="end">${isAdmin&&!fin?"End session":"Results"}</button></div>
+ ${editableSession()?'<div class="reviseButton">'+editButton()+'</div>':""}
  <div class="seg"><button data-act="tab" data-v="play" aria-pressed="${view==="play"}">Round ${S.round}</button><button data-act="tab" data-v="rounds" aria-pressed="${view==="rounds"}">All rounds</button></div>`
 }
 function searchPlayers(){
@@ -21551,10 +21763,10 @@ function render(){
  const app=document.getElementById("app"),same=view===lastScreen;
  const before=document.activeElement,focus=same&&before.closest("#app")?before.outerHTML:null;
  const open=same?[...app.querySelectorAll("details[open] summary")].map(el=>el.textContent):[];
- if(view==="create"&&!isAdmin)view="admin";
- const screen={create:createHTML,home:homeHTML,players:playersHTML,profile:profileHTML,results:resultsHTML,history:historyHTML,hist:histDetailHTML,table:tableHTML,admin:adminHTML,rounds:roundsHTML,play:playHTML}[view];
+ if(["create","revise"].includes(view)&&!isAdmin){edit=null;view="admin"}
+ const screen={revise:lineupHTML,create:createHTML,home:homeHTML,players:playersHTML,profile:profileHTML,results:resultsHTML,history:historyHTML,hist:histDetailHTML,table:tableHTML,admin:adminHTML,rounds:roundsHTML,play:playHTML}[view];
  const finNow=isClosed(S.scores);const session=["play","rounds","table"].includes(view);
- app.innerHTML=nav()+`<main class="${view}" ${picker?"inert":""}>${session||view==="admin"||view==="results"||view==="home"&&(isAdmin||!finNow||conn.error)?'<div id="sync" role="status"></div>':""}${isAdmin&&!storageOK?'<div class="warn">Storage unavailable. Keep this tab open until all changes upload.</div>':""}
+ app.innerHTML=nav()+`<main class="${view==="revise"?"create revise":view}" ${picker?"inert":""}>${session||view==="admin"||view==="results"||view==="home"&&(isAdmin||!finNow||conn.error)?'<div id="sync" role="status"></div>':""}${isAdmin&&!storageOK?'<div class="warn">Storage unavailable. Keep this tab open until all changes upload.</div>':""}
  ${session?sessionHead():""}${chipsHTML()}${screen()}</main>`+pickerHTML();
  lastScreen=view;
  updateStatus();
@@ -21728,7 +21940,7 @@ function adminHTML(){
     '<p class="note">Session: '+esc(CUR.title)+', '+esc(CUR.short)+'. '+(closed?'It has ended, so the final table is showing.':'It is live.')+'</p>'+
     '<p class="note">'+(n? n+' change'+(n>1?'s':'')+' waiting to upload.' : 'Everything is uploaded. Viewers see scores live.')+'</p>'+
     (conn.error?'<div class="warn">Last problem: '+esc(conn.error)+'</div>':'')+
-    '<div class="btns"><button class="btn pri" data-build="start">New session</button><button class="btn accent" data-act="sync">Upload now</button>'+
+    '<div class="btns">'+editButton()+'<button class="btn pri" data-build="start">New session</button><button class="btn accent" data-act="sync">Upload now</button>'+
     (closed?'<button class="btn" data-act="reopen">Reopen session (remove compensation)</button>':'<button class="btn" data-act="end">End session</button>')+
     '<button class="btn" data-act="logout">Sign out</button>'+
     '<button class="btn danger" data-act="reset">Clear all scores (also for viewers)</button></div>'+
@@ -21883,6 +22095,7 @@ document.addEventListener("click",function(e){
   if(b.id==="pickmodal" && e.target!==b) return;
   var act=b.getAttribute("data-act"), k=b.getAttribute("data-k"), ti=parseInt(b.getAttribute("data-t"),10);
   if(publishing)return;
+  if(view==="revise"&&act==="tab"&&!leaveLineup())return;
   if(ADMIN_ACTS.indexOf(act)>=0 && !isAdmin) return;
   if(act==="inc"||act==="dec"){
     var s=getScore(parseInt(k,10),parseInt(k.split("-")[1],10)); var v=s[ti]===null?0:s[ti];
